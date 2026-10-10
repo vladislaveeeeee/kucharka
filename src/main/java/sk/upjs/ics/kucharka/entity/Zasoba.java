@@ -9,5 +9,20 @@ public class Zasoba {
     private Ingrediencia ingrediencia;
     private double mnozstvo;
 
-    // TODO: геттеры и сеттеры.
+
+    public Ingrediencia getIngrediencia() {
+        return ingrediencia;
+    }
+
+    public double getMnozstvo() {
+        return mnozstvo;
+    }
+
+    public void setIngrediencia(Ingrediencia ingrediencia) {
+        this.ingrediencia = ingrediencia;
+    }
+
+    public void setMnozstvo(double mnozstvo) {
+        this.mnozstvo = mnozstvo;
+    }
 }

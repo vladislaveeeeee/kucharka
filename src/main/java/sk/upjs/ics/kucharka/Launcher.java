@@ -1,6 +1,7 @@
 package sk.upjs.ics.kucharka;
 
 import javafx.application.Application;
+import sk.upjs.ics.kucharka.entity.Kategoria;
 import sk.upjs.ics.kucharka.gui.App;
 
 /**
@@ -12,6 +13,8 @@ import sk.upjs.ics.kucharka.gui.App;
 public class Launcher {
 
     public static void main(String[] args) {
+
         Application.launch(App.class, args);
+
     }
 }

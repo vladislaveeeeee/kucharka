@@ -14,5 +14,38 @@ public class ReceptIngrediencia {
 
     // TODO: геттеры и сеттеры.
 
-    // TODO: toString() → например "200.0 ML Mlieko".
+    public Long getReceptId() {
+        return receptId;
+    }
+
+    public Ingrediencia getIngrediencia() {
+        return ingrediencia;
+    }
+
+    public double getMnozstvo() {
+        return mnozstvo;
+    }
+
+    public void setReceptId(Long receptId) {
+        this.receptId = receptId;
+    }
+
+    public void setIngrediencia(Ingrediencia ingrediencia) {
+        this.ingrediencia = ingrediencia;
+    }
+
+    public void setMnozstvo(double mnozstvo) {
+        this.mnozstvo = mnozstvo;
+    }
+
+
+
+    @Override
+    public String toString() {
+        return "ReceptIngrediencia{" +
+                "mnozstvo=" + mnozstvo +
+                ", ingrediencia=" + ingrediencia +
+                ", receptId=" + receptId +
+                '}';
+    }
 }
