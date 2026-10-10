@@ -54,8 +54,6 @@ public class Jedalnicek {
 
     @Override
     public String toString() {
-        return "Jedalnicek{" +
-                "nazov='" + nazov + '\'' +
-                '}';
+        return nazov;
     }
 }

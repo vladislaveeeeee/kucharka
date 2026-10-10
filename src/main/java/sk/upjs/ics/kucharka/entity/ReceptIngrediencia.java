@@ -12,7 +12,7 @@ public class ReceptIngrediencia {
     /** množstvo v jednotke ingrediencie, pre počet porcií receptu */
     private double mnozstvo;
 
-    // TODO: геттеры и сеттеры.
+
 
     public Long getReceptId() {
         return receptId;
@@ -42,10 +42,6 @@ public class ReceptIngrediencia {
 
     @Override
     public String toString() {
-        return "ReceptIngrediencia{" +
-                "mnozstvo=" + mnozstvo +
-                ", ingrediencia=" + ingrediencia +
-                ", receptId=" + receptId +
-                '}';
+        return ingrediencia.getNazov() + " " + mnozstvo + " " +  ingrediencia.getJednotka();
     }
 }

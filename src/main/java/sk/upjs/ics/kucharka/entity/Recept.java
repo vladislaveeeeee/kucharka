@@ -85,8 +85,6 @@ public class Recept {
 
     @Override
     public String toString() {
-        return "Recept{" +
-                "nazov='" + nazov + '\'' +
-                '}';
+        return nazov;
     }
 }
