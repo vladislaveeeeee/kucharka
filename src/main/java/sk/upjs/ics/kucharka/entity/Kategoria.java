@@ -6,12 +6,32 @@ package sk.upjs.ics.kucharka.entity;
  */
 public class Kategoria {
 
-    /** null = entita ešte nie je uložená v databáze */
+    /**
+     * null = entita ešte nie je uložená v databáze
+     */
     private Long id;
     private String nazov;
 
-    // TODO: сгенерируй в IntelliJ (Cmd+N → Getter and Setter) геттеры и сеттеры для всех полей.
 
-    // TODO: переопредели toString() так, чтобы он возвращал nazov —
-    //  тогда ComboBox<Kategoria> в GUI будет сразу показывать название.
+    public Long getId() {
+        return id;
+    }
+
+    public String getNazov() {
+        return nazov;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setNazov(String nazov) {
+        this.nazov = nazov;
+    }
+
+
+    @Override
+    public String toString() {
+        return nazov;
+    }
 }

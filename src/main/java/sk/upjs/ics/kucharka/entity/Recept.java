@@ -22,7 +22,69 @@ public class Recept {
     private Kategoria kategoria;
     private List<ReceptIngrediencia> ingrediencie = new ArrayList<>();
 
-    // TODO: геттеры и сеттеры.
 
-    // TODO: toString() → nazov (для ListView/ComboBox).
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getNazov() {
+        return nazov;
+    }
+
+    public String getPostup() {
+        return postup;
+    }
+
+    public Integer getCasPripravyMin() {
+        return casPripravyMin;
+    }
+
+    public int getPocetPorcii() {
+        return pocetPorcii;
+    }
+
+    public Kategoria getKategoria() {
+        return kategoria;
+    }
+
+    public List<ReceptIngrediencia> getIngrediencie() {
+        return ingrediencie;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setNazov(String nazov) {
+        this.nazov = nazov;
+    }
+
+    public void setPostup(String postup) {
+        this.postup = postup;
+    }
+
+    public void setCasPripravyMin(Integer casPripravyMin) {
+        this.casPripravyMin = casPripravyMin;
+    }
+
+    public void setPocetPorcii(int pocetPorcii) {
+        this.pocetPorcii = pocetPorcii;
+    }
+
+    public void setKategoria(Kategoria kategoria) {
+        this.kategoria = kategoria;
+    }
+
+    public void setIngrediencie(List<ReceptIngrediencia> ingrediencie) {
+        this.ingrediencie = ingrediencie;
+    }
+
+
+
+
+    @Override
+    public String toString() {
+        return nazov;
+    }
 }

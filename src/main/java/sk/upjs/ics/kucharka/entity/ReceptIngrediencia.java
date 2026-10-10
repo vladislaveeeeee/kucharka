@@ -12,7 +12,36 @@ public class ReceptIngrediencia {
     /** množstvo v jednotke ingrediencie, pre počet porcií receptu */
     private double mnozstvo;
 
-    // TODO: геттеры и сеттеры.
 
-    // TODO: toString() → например "200.0 ML Mlieko".
+
+    public Long getReceptId() {
+        return receptId;
+    }
+
+    public Ingrediencia getIngrediencia() {
+        return ingrediencia;
+    }
+
+    public double getMnozstvo() {
+        return mnozstvo;
+    }
+
+    public void setReceptId(Long receptId) {
+        this.receptId = receptId;
+    }
+
+    public void setIngrediencia(Ingrediencia ingrediencia) {
+        this.ingrediencia = ingrediencia;
+    }
+
+    public void setMnozstvo(double mnozstvo) {
+        this.mnozstvo = mnozstvo;
+    }
+
+
+
+    @Override
+    public String toString() {
+        return ingrediencia.getNazov() + " " + mnozstvo + " " +  ingrediencia.getJednotka();
+    }
 }

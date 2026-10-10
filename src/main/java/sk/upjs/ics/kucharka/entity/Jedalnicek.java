@@ -16,7 +16,44 @@ public class Jedalnicek {
     private LocalDate datumOd;
     private List<JedalnicekPolozka> polozky = new ArrayList<>();
 
-    // TODO: геттеры и сеттеры.
 
-    // TODO: toString() → nazov.
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getNazov() {
+        return nazov;
+    }
+
+    public LocalDate getDatumOd() {
+        return datumOd;
+    }
+
+    public List<JedalnicekPolozka> getPolozky() {
+        return polozky;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setNazov(String nazov) {
+        this.nazov = nazov;
+    }
+
+    public void setDatumOd(LocalDate datumOd) {
+        this.datumOd = datumOd;
+    }
+
+    public void setPolozky(List<JedalnicekPolozka> polozky) {
+        this.polozky = polozky;
+    }
+
+
+
+    @Override
+    public String toString() {
+        return nazov;
+    }
 }
