@@ -22,7 +22,7 @@ public class Recept {
     private Kategoria kategoria;
     private List<ReceptIngrediencia> ingrediencie = new ArrayList<>();
 
-    // TODO: геттеры и сеттеры.
+
 
     public Long getId() {
         return id;
