@@ -1,0 +1,5 @@
+/* Spoločné štýly aplikácie. Načítava ich Okna.java pre každé okno.
+   TODO (dizajn): farby, písmo, odsadenia. Neskôr tmavý režim ako druhý súbor (tmava.css). */
+.root {
+    -fx-font-size: 13px;
+}

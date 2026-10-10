@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ToolBar?>
+<?import javafx.scene.layout.BorderPane?>
+
+<!--
+  Okno 1 – recepty. Otvor v Scene Builderi a navrhni podľa plánu v HlavneOknoController.
+  POZOR: nepridávaj fx:controller – kontrolér nastavujeme v kóde (Okna.java).
+  V Scene Builderi stačí vyplniť fx:id a On Action (#nazovMetody).
+-->
+<BorderPane prefHeight="600.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+   <top>
+      <ToolBar>
+         <items>
+            <Button onAction="#onIngrediencie" text="%hlavne.ingrediencie" />
+            <Button onAction="#onJedalnicky" text="%hlavne.jedalnicky" />
+            <Button onAction="#onSpajza" text="%hlavne.spajza" />
+         </items>
+      </ToolBar>
+   </top>
+   <center>
+      <Label text="TODO: filtre + tabuľka receptov" />
+   </center>
+</BorderPane>
