@@ -10,7 +10,7 @@ services:
       POSTGRES_USER: kucharka
       POSTGRES_PASSWORD: kucharka
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       # Skripty v tomto priečinku sa spustia LEN pri prvom štarte (keď je databáza prázdna)
       - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro

@@ -47,7 +47,7 @@ public enum Factory {
     public JdbcTemplate getJdbcTemplate() {
         if (jdbcTemplate == null) {
             HikariConfig config = new HikariConfig();
-            config.setJdbcUrl(env("KUCHARKA_DB_URL", "jdbc:postgresql://localhost:5432/kucharka"));
+            config.setJdbcUrl(env("KUCHARKA_DB_URL", "jdbc:postgresql://localhost:5433/kucharka"));
             config.setUsername(env("KUCHARKA_DB_USER", "kucharka"));
             config.setPassword(env("KUCHARKA_DB_PASSWORD", "kucharka"));
             jdbcTemplate = new JdbcTemplate(new HikariDataSource(config));
