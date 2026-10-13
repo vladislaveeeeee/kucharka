@@ -54,6 +54,11 @@ public class HlavneOknoController {
         // TODO: ukáž v tabuľke iba recepty z ReceptService.coMozemUvarit()
     }
 
+    @FXML
+    void onZrusitFiltre(ActionEvent event) {
+        // TODO: vymazať všetky filtre (textové pole, ComboBox-y, Spinner) a znovu načítať recepty
+    }
+
     // ===== Navigácia na ostatné okná (hotové ako vzor) =====
 
     @FXML
