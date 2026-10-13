@@ -3,7 +3,12 @@ package sk.upjs.ics.kucharka.gui;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
+import javafx.scene.control.*;
 import javafx.stage.Window;
+import sk.upjs.ics.kucharka.entity.Ingrediencia;
+import sk.upjs.ics.kucharka.entity.Kategoria;
+import sk.upjs.ics.kucharka.entity.Recept;
+import sk.upjs.ics.kucharka.entity.ReceptIngrediencia;
 
 /**
  * Okno 1 – zoznam receptov s vyhľadávaním a filtrami (kandidát na "komplexné okno" +1 bod).
@@ -19,6 +24,24 @@ public class HlavneOknoController {
 
     // TODO: @FXML polia pre ovládacie prvky, ktoré pridáš v Scene Builderi
     //  (fx:id v Scene Builderi == názov poľa tu).
+    @FXML
+    private TextField nazovFilterField;
+    private ComboBox<Kategoria> kategoriaComboBox;
+    private Spinner<Integer> maxCasSpinner;
+    private ComboBox<Ingrediencia> ingredienciaComboBox;
+    private TableView<Recept> receptyTableView;
+    private TableColumn<Recept, String> nazovColumn;
+    private TableColumn<Recept, String> kategoriaColumn;
+    private TableColumn<Recept, Integer> casColumn;
+    private TableColumn<Recept, Integer> porcieColumn;
+    private Label detailNazovLabel;
+    private ListView<ReceptIngrediencia> detailIngrediencieListView;
+    private TextArea detailPostupTextArea;
+    private Button upravitButton;
+    private Button zmazatButton;
+
+
+
 
     @FXML
     void initialize() {
