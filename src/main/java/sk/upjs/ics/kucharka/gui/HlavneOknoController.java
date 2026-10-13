@@ -22,22 +22,33 @@ import sk.upjs.ics.kucharka.entity.ReceptIngrediencia;
  */
 public class HlavneOknoController {
 
-    // TODO: @FXML polia pre ovládacie prvky, ktoré pridáš v Scene Builderi
-    //  (fx:id v Scene Builderi == názov poľa tu).
     @FXML
     private TextField nazovFilterField;
+    @FXML
     private ComboBox<Kategoria> kategoriaComboBox;
+    @FXML
     private Spinner<Integer> maxCasSpinner;
+    @FXML
     private ComboBox<Ingrediencia> ingredienciaComboBox;
+    @FXML
     private TableView<Recept> receptyTableView;
+    @FXML
     private TableColumn<Recept, String> nazovColumn;
+    @FXML
     private TableColumn<Recept, String> kategoriaColumn;
+    @FXML
     private TableColumn<Recept, Integer> casColumn;
+    @FXML
     private TableColumn<Recept, Integer> porcieColumn;
+    @FXML
     private Label detailNazovLabel;
+    @FXML
     private ListView<ReceptIngrediencia> detailIngrediencieListView;
+    @FXML
     private TextArea detailPostupTextArea;
+    @FXML
     private Button upravitButton;
+    @FXML
     private Button zmazatButton;
 
 
