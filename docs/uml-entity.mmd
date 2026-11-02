@@ -1,0 +1,135 @@
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#d6e4f5','primaryBorderColor':'#333333','lineColor':'#333333','fontSize':'16px'}}}%%
+classDiagram
+    direction LR
+    class Kategoria {
+        -id: Long
+        -nazov: String
+        +getId() Long
+        +setId(id: Long) void
+        +getNazov() String
+        +setNazov(nazov: String) void
+        +toString() String
+    }
+    class Ingrediencia {
+        -id: Long
+        -nazov: String
+        -jednotka: Jednotka
+        -oddelenie: Oddelenie
+        +getId() Long
+        +setId(id: Long) void
+        +getNazov() String
+        +setNazov(nazov: String) void
+        +getJednotka() Jednotka
+        +setJednotka(jednotka: Jednotka) void
+        +getOddelenie() Oddelenie
+        +setOddelenie(oddelenie: Oddelenie) void
+        +toString() String
+        +equals(Object o) boolean
+        +hashCode() int
+    }
+    class Recept {
+        -id: Long
+        -nazov: String
+        -postup: String
+        -casPripravyMin: Integer
+        -pocetPorcii: int
+        -kategoria: Kategoria
+        -ingrediencie: List~ReceptIngrediencia~
+        +getId() Long
+        +setId(id: Long) void
+        +getNazov() String
+        +setNazov(nazov: String) void
+        +getPostup() String
+        +setPostup(postup: String) void
+        +getCasPripravyMin() Integer
+        +setCasPripravyMin(casPripravyMin: Integer) void
+        +getPocetPorcii() int
+        +setPocetPorcii(pocetPorcii: int) void
+        +getKategoria() Kategoria
+        +setKategoria(kategoria: Kategoria) void
+        +getIngrediencie() List~ReceptIngrediencia~
+        +setIngrediencie(ingrediencie: List~ReceptIngrediencia~) void
+        +toString() String
+    }
+    class ReceptIngrediencia {
+        -receptId: Long
+        -ingrediencia: Ingrediencia
+        -mnozstvo: double
+        +getReceptId() Long
+        +setReceptId(receptId: Long) void
+        +getIngrediencia() Ingrediencia
+        +setIngrediencia(ingrediencia: Ingrediencia) void
+        +getMnozstvo() double
+        +setMnozstvo(mnozstvo: double) void
+        +toString() String
+    }
+    class Jedalnicek {
+        -id: Long
+        -nazov: String
+        -datumOd: LocalDate
+        -polozky: List~JedalnicekPolozka~
+        +getId() Long
+        +setId(id: Long) void
+        +getNazov() String
+        +setNazov(nazov: String) void
+        +getDatumOd() LocalDate
+        +setDatumOd(datumOd: LocalDate) void
+        +getPolozky() List~JedalnicekPolozka~
+        +setPolozky(polozky: List~JedalnicekPolozka~) void
+        +toString() String
+    }
+    class JedalnicekPolozka {
+        -id: Long
+        -jedalnicekId: Long
+        -den: DayOfWeek
+        -recept: Recept
+        -pocetPorcii: int
+        +getId() Long
+        +setId(id: Long) void
+        +getJedalnicekId() Long
+        +setJedalnicekId(jedalnicekId: Long) void
+        +getDen() DayOfWeek
+        +setDen(den: DayOfWeek) void
+        +getRecept() Recept
+        +setRecept(recept: Recept) void
+        +getPocetPorcii() int
+        +setPocetPorcii(pocetPorcii: int) void
+        +toString() String
+    }
+    class Zasoba {
+        -ingrediencia: Ingrediencia
+        -mnozstvo: double
+        +getIngrediencia() Ingrediencia
+        +setIngrediencia(ingrediencia: Ingrediencia) void
+        +getMnozstvo() double
+        +setMnozstvo(mnozstvo: double) void
+        +toString() String
+    }
+    class Jednotka {
+        <<enumeration>>
+        G
+        ML
+        KS
+        LYZICA
+        STIPKA
+    }
+    class Oddelenie {
+        <<enumeration>>
+        ZELENINA_OVOCIE
+        PECIVO
+        MLIECNE
+        MASO
+        TRVANLIVE
+        KORENIE
+        MRAZENE
+        NAPOJE
+        INE
+    }
+    Recept "*" --> "0..1" Kategoria
+    Recept "1" *-- "*" ReceptIngrediencia
+    ReceptIngrediencia "*" --> "1" Ingrediencia
+    Jedalnicek "1" *-- "*" JedalnicekPolozka
+    JedalnicekPolozka "*" --> "1" Recept
+    Zasoba "0..1" --> "1" Ingrediencia
+    Ingrediencia --> Jednotka
+    Ingrediencia --> Oddelenie
