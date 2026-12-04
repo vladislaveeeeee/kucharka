@@ -3,7 +3,10 @@ package sk.upjs.ics.kucharka.dao.jdbc;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import sk.upjs.ics.kucharka.dao.EntityNotFoundException;
 import sk.upjs.ics.kucharka.dao.KategoriaDao;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /*
  * Образец теста DAO. Когда реализуешь метод — убери @Disabled у его теста и напиши тело.
@@ -23,8 +26,11 @@ class JdbcKategoriaDaoTest extends AbstractDaoTest {
     }
 
     @Test
-    @Disabled("TODO")
     void getAll_prazdnaDatabaza_vratiPrazdnyZoznam() {
+        // Act
+        var kategorie = dao.getAll();
+        // Assert
+        assertTrue(kategorie.isEmpty());
     }
 
     @Test
@@ -39,9 +45,8 @@ class JdbcKategoriaDaoTest extends AbstractDaoTest {
     }
 
     @Test
-    @Disabled("TODO")
     void getById_neexistujuceId_hodiEntityNotFoundException() {
-        // TODO: assertThrows(EntityNotFoundException.class, () -> dao.getById(999));
+        assertThrows(EntityNotFoundException.class, () -> dao.getById(999));
     }
 
     @Test

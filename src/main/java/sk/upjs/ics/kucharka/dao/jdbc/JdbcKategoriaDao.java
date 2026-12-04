@@ -1,8 +1,12 @@
 package sk.upjs.ics.kucharka.dao.jdbc;
 
+
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import sk.upjs.ics.kucharka.dao.EntityNotFoundException;
 import sk.upjs.ics.kucharka.dao.KategoriaDao;
 import sk.upjs.ics.kucharka.entity.Kategoria;
+import org.springframework.jdbc.core.RowMapper;
 
 import java.util.List;
 
@@ -30,14 +34,27 @@ public class JdbcKategoriaDao implements KategoriaDao {
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    private final RowMapper<Kategoria> mapper = (rs, rowNum) -> {
+        Kategoria k = new Kategoria();
+        k.setId(rs.getLong("id"));
+        k.setNazov(rs.getString("nazov"));
+        return k;
+    };
+
+
     @Override
     public List<Kategoria> getAll() {
-        throw new UnsupportedOperationException("TODO");
+        return jdbcTemplate.query("SELECT id, nazov FROM kategoria ORDER BY nazov", mapper);
     }
 
     @Override
     public Kategoria getById(long id) {
-        throw new UnsupportedOperationException("TODO");
+        try {
+            return jdbcTemplate.queryForObject(
+                    "SELECT id, nazov FROM kategoria WHERE id = ?", mapper, id);
+        } catch (EmptyResultDataAccessException e) {
+            throw new EntityNotFoundException("Kategória s id " + id + " neexistuje");
+        }
     }
 
     @Override
