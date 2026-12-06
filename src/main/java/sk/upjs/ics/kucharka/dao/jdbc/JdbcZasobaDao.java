@@ -1,21 +1,31 @@
 package sk.upjs.ics.kucharka.dao.jdbc;
 
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import sk.upjs.ics.kucharka.dao.ZasobaDao;
 import sk.upjs.ics.kucharka.entity.Zasoba;
 
 import java.util.List;
 import java.util.Optional;
 
-/*
- * Подсказки:
- *  - getAll / getByIngredienciaId: JOIN с ingrediencia.
- *  - getByIngredienciaId: если строки нет — это НЕ ошибка, верни Optional.empty().
- *  - save: INSERT ... ON CONFLICT (ingrediencia_id) DO UPDATE SET mnozstvo = EXCLUDED.mnozstvo
- */
 public class JdbcZasobaDao implements ZasobaDao {
 
+    /** Zásoba + jej ingrediencia v jednom dotaze (JOIN). Stĺpce ingrediencie majú prefix i_. */
+    private static final String SELECT = """
+            SELECT z.mnozstvo,
+                   i.id AS i_id, i.nazov AS i_nazov, i.jednotka AS i_jednotka, i.oddelenie AS i_oddelenie
+            FROM zasoba z
+            JOIN ingrediencia i ON i.id = z.ingrediencia_id
+            """;
+
     private final JdbcTemplate jdbcTemplate;
+
+    private final RowMapper<Zasoba> mapper = (rs, rowNum) -> {
+        Zasoba z = new Zasoba();
+        z.setIngrediencia(JdbcIngredienciaDao.mapIngrediencia(rs, "i_"));
+        z.setMnozstvo(rs.getDouble("mnozstvo"));
+        return z;
+    };
 
     public JdbcZasobaDao(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
@@ -23,21 +33,29 @@ public class JdbcZasobaDao implements ZasobaDao {
 
     @Override
     public List<Zasoba> getAll() {
-        throw new UnsupportedOperationException("TODO");
+        return jdbcTemplate.query(SELECT + "ORDER BY i.nazov", mapper);
     }
 
     @Override
     public Optional<Zasoba> getByIngredienciaId(long ingredienciaId) {
-        throw new UnsupportedOperationException("TODO");
+        // ak ingredienciu doma nemáme, zoznam je prázdny → Optional.empty() (to nie je chyba)
+        List<Zasoba> vysledok = jdbcTemplate.query(SELECT + "WHERE z.ingrediencia_id = ?", mapper, ingredienciaId);
+        return vysledok.stream().findFirst();
     }
 
     @Override
     public void save(Zasoba zasoba) {
-        throw new UnsupportedOperationException("TODO");
+        // "upsert": ak záznam pre ingredienciu ešte nie je → INSERT,
+        // ak už je (ON CONFLICT) → iba zmení množstvo. EXCLUDED = hodnoty, ktoré sme chceli vložiť.
+        jdbcTemplate.update("""
+                        INSERT INTO zasoba (ingrediencia_id, mnozstvo) VALUES (?, ?)
+                        ON CONFLICT (ingrediencia_id) DO UPDATE SET mnozstvo = EXCLUDED.mnozstvo
+                        """,
+                zasoba.getIngrediencia().getId(), zasoba.getMnozstvo());
     }
 
     @Override
     public void delete(long ingredienciaId) {
-        throw new UnsupportedOperationException("TODO");
+        jdbcTemplate.update("DELETE FROM zasoba WHERE ingrediencia_id = ?", ingredienciaId);
     }
 }
