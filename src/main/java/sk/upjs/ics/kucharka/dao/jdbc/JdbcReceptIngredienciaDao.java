@@ -1,21 +1,24 @@
 package sk.upjs.ics.kucharka.dao.jdbc;
 
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import sk.upjs.ics.kucharka.dao.ReceptIngredienciaDao;
 import sk.upjs.ics.kucharka.entity.ReceptIngrediencia;
 
 import java.util.List;
 
-/*
- * Подсказки:
- *  - getByReceptId: JOIN с ingrediencia, чтобы сразу получить объект Ingrediencia.
- *  - save (upsert одним запросом):
- *        INSERT INTO recept_ingrediencia (recept_id, ingrediencia_id, mnozstvo) VALUES (?, ?, ?)
- *        ON CONFLICT (recept_id, ingrediencia_id) DO UPDATE SET mnozstvo = EXCLUDED.mnozstvo
- */
+/** Riadky tabuľky recept_ingrediencia: ktorá ingrediencia je v ktorom recepte a koľko. */
 public class JdbcReceptIngredienciaDao implements ReceptIngredienciaDao {
 
     private final JdbcTemplate jdbcTemplate;
+
+    private final RowMapper<ReceptIngrediencia> mapper = (rs, rowNum) -> {
+        ReceptIngrediencia ri = new ReceptIngrediencia();
+        ri.setReceptId(rs.getLong("recept_id"));
+        ri.setIngrediencia(JdbcIngredienciaDao.mapIngrediencia(rs, "i_"));
+        ri.setMnozstvo(rs.getDouble("mnozstvo"));
+        return ri;
+    };
 
     public JdbcReceptIngredienciaDao(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
@@ -23,21 +26,36 @@ public class JdbcReceptIngredienciaDao implements ReceptIngredienciaDao {
 
     @Override
     public List<ReceptIngrediencia> getByReceptId(long receptId) {
-        throw new UnsupportedOperationException("TODO");
+        // JOIN, aby sme hneď mali celý objekt Ingrediencia (názov, jednotku...), nielen jej id
+        return jdbcTemplate.query("""
+                        SELECT ri.recept_id, ri.mnozstvo,
+                               i.id AS i_id, i.nazov AS i_nazov, i.jednotka AS i_jednotka, i.oddelenie AS i_oddelenie
+                        FROM recept_ingrediencia ri
+                        JOIN ingrediencia i ON i.id = ri.ingrediencia_id
+                        WHERE ri.recept_id = ?
+                        ORDER BY i.nazov
+                        """,
+                mapper, receptId);
     }
 
     @Override
-    public void save(ReceptIngrediencia receptIngrediencia) {
-        throw new UnsupportedOperationException("TODO");
+    public void save(ReceptIngrediencia ri) {
+        // upsert: nová ingrediencia v recepte → INSERT, už tam je → zmení sa množstvo
+        jdbcTemplate.update("""
+                        INSERT INTO recept_ingrediencia (recept_id, ingrediencia_id, mnozstvo) VALUES (?, ?, ?)
+                        ON CONFLICT (recept_id, ingrediencia_id) DO UPDATE SET mnozstvo = EXCLUDED.mnozstvo
+                        """,
+                ri.getReceptId(), ri.getIngrediencia().getId(), ri.getMnozstvo());
     }
 
     @Override
     public void delete(long receptId, long ingredienciaId) {
-        throw new UnsupportedOperationException("TODO");
+        jdbcTemplate.update("DELETE FROM recept_ingrediencia WHERE recept_id = ? AND ingrediencia_id = ?",
+                receptId, ingredienciaId);
     }
 
     @Override
     public void deleteByReceptId(long receptId) {
-        throw new UnsupportedOperationException("TODO");
+        jdbcTemplate.update("DELETE FROM recept_ingrediencia WHERE recept_id = ?", receptId);
     }
 }

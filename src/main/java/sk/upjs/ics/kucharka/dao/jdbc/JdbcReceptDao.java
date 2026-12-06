@@ -1,44 +1,64 @@
 package sk.upjs.ics.kucharka.dao.jdbc;
 
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import sk.upjs.ics.kucharka.dao.EntityNotFoundException;
+import sk.upjs.ics.kucharka.dao.EntityUndeletableException;
 import sk.upjs.ics.kucharka.dao.ReceptDao;
 import sk.upjs.ics.kucharka.dao.ReceptFilter;
 import sk.upjs.ics.kucharka.dao.ReceptIngredienciaDao;
+import sk.upjs.ics.kucharka.entity.Kategoria;
 import sk.upjs.ics.kucharka.entity.Recept;
+import sk.upjs.ics.kucharka.entity.ReceptIngrediencia;
 
 import java.util.List;
 
 /*
- * Самый интересный DAO. Делай его ПОСЛЕ Kategoria и Ingrediencia.
- *
- * Подсказки:
- *  - getAll: SELECT r.*, k.id AS k_id, k.nazov AS k_nazov
- *            FROM recept r LEFT JOIN kategoria k ON r.kategoria_id = k.id
- *    LEFT JOIN — потому что категория может быть null.
- *    rs.getInt(...) для NULL вернёт 0 → для casPripravyMin используй rs.getObject("...", Integer.class).
- *
- *  - findByFilter: строй SQL по частям:
- *        StringBuilder sql = new StringBuilder("SELECT ... WHERE 1=1");
+ * Подсказка к findByFilter (сделаем 8.12):
+ *        StringBuilder sql = new StringBuilder(SELECT + "WHERE 1=1");
  *        List<Object> params = new ArrayList<>();
  *        if (filter.nazovObsahuje() != null) { sql.append(" AND r.nazov ILIKE ?"); params.add("%" + ... + "%"); }
  *        ...
  *        jdbcTemplate.query(sql.toString(), mapper, params.toArray());
  *    Для фильтра по ингредиенту: AND EXISTS (SELECT 1 FROM recept_ingrediencia ri WHERE ri.recept_id = r.id AND ri.ingrediencia_id = ?)
  *    НИКОГДА не склеивай значения прямо в строку SQL — только через "?" (SQL injection!).
- *
- *  - getById: рецепт + его ингредиенты. Два варианта:
- *      а) два запроса: рецепт, потом receptIngredienciaDao.getByReceptId(id) — просто;
- *      б) один JOIN + ResultSetExtractor (6. лекция) — за это можно получить вопрос на обороне, зато красиво.
- *
- *  - save: рецепт + ингредиенты должны сохраниться вместе. Порядок:
- *      1) INSERT/UPDATE в recept
- *      2) receptIngredienciaDao.deleteByReceptId(id)
- *      3) для каждой ReceptIngrediencia: setReceptId(id) и receptIngredienciaDao.save(...)
  */
 public class JdbcReceptDao implements ReceptDao {
 
+    /**
+     * Recept + jeho kategória. LEFT JOIN preto, lebo recept nemusí mať kategóriu
+     * (pri obyčajnom JOIN by sa recept bez kategórie vôbec nevrátil).
+     */
+    private static final String SELECT = """
+            SELECT r.id, r.nazov, r.postup, r.cas_pripravy_min, r.pocet_porcii,
+                   k.id AS k_id, k.nazov AS k_nazov
+            FROM recept r
+            LEFT JOIN kategoria k ON k.id = r.kategoria_id
+            """;
+
     private final JdbcTemplate jdbcTemplate;
     private final ReceptIngredienciaDao receptIngredienciaDao;
+
+    private final RowMapper<Recept> mapper = (rs, rowNum) -> {
+        Recept r = new Recept();
+        r.setId(rs.getLong("id"));
+        r.setNazov(rs.getString("nazov"));
+        r.setPostup(rs.getString("postup"));
+        // getInt by pre NULL vrátil 0 – getObject(..., Integer.class) vráti null
+        r.setCasPripravyMin(rs.getObject("cas_pripravy_min", Integer.class));
+        r.setPocetPorcii(rs.getInt("pocet_porcii"));
+
+        Long kategoriaId = rs.getObject("k_id", Long.class);
+        if (kategoriaId != null) {
+            Kategoria k = new Kategoria();
+            k.setId(kategoriaId);
+            k.setNazov(rs.getString("k_nazov"));
+            r.setKategoria(k);
+        }
+        return r;
+    };
 
     public JdbcReceptDao(JdbcTemplate jdbcTemplate, ReceptIngredienciaDao receptIngredienciaDao) {
         this.jdbcTemplate = jdbcTemplate;
@@ -47,26 +67,76 @@ public class JdbcReceptDao implements ReceptDao {
 
     @Override
     public List<Recept> getAll() {
-        throw new UnsupportedOperationException("TODO");
+        // bez ingrediencií – na zoznam receptov ich netreba
+        return jdbcTemplate.query(SELECT + "ORDER BY r.nazov", mapper);
     }
 
     @Override
     public List<Recept> findByFilter(ReceptFilter filter) {
-        throw new UnsupportedOperationException("TODO");
+        throw new UnsupportedOperationException("TODO – 8.12.");
     }
 
     @Override
     public Recept getById(long id) {
-        throw new UnsupportedOperationException("TODO");
+        Recept recept;
+        try {
+            recept = jdbcTemplate.queryForObject(SELECT + "WHERE r.id = ?", mapper, id);
+        } catch (EmptyResultDataAccessException e) {
+            throw new EntityNotFoundException("Recept s id " + id + " neexistuje");
+        }
+        // druhý dotaz: ingrediencie receptu (robí to ReceptIngredienciaDao)
+        recept.setIngrediencie(receptIngredienciaDao.getByReceptId(id));
+        return recept;
     }
 
     @Override
     public Recept save(Recept recept) {
-        throw new UnsupportedOperationException("TODO");
+        Long kategoriaId = recept.getKategoria() == null ? null : recept.getKategoria().getId();
+
+        // 1) samotný recept: INSERT alebo UPDATE
+        if (recept.getId() == null) {
+            Long noveId = jdbcTemplate.queryForObject("""
+                            INSERT INTO recept (nazov, postup, cas_pripravy_min, pocet_porcii, kategoria_id)
+                            VALUES (?, ?, ?, ?, ?) RETURNING id
+                            """,
+                    Long.class,
+                    recept.getNazov(), recept.getPostup(), recept.getCasPripravyMin(),
+                    recept.getPocetPorcii(), kategoriaId);
+            recept.setId(noveId);
+        } else {
+            int zmenene = jdbcTemplate.update("""
+                            UPDATE recept
+                            SET nazov = ?, postup = ?, cas_pripravy_min = ?, pocet_porcii = ?, kategoria_id = ?
+                            WHERE id = ?
+                            """,
+                    recept.getNazov(), recept.getPostup(), recept.getCasPripravyMin(),
+                    recept.getPocetPorcii(), kategoriaId, recept.getId());
+            if (zmenene == 0) {
+                throw new EntityNotFoundException("Recept s id " + recept.getId() + " neexistuje");
+            }
+        }
+
+        // 2) ingrediencie: staré zmažeme a vložíme aktuálne zo zoznamu
+        //    (najjednoduchší spôsob, ako zachytiť pridané, zmenené aj odobraté ingrediencie)
+        receptIngredienciaDao.deleteByReceptId(recept.getId());
+        for (ReceptIngrediencia ri : recept.getIngrediencie()) {
+            ri.setReceptId(recept.getId());
+            receptIngredienciaDao.save(ri);
+        }
+        return recept;
     }
 
     @Override
     public void delete(long id) {
-        throw new UnsupportedOperationException("TODO");
+        try {
+            // ingrediencie receptu zmaže databáza sama (ON DELETE CASCADE)
+            int zmazane = jdbcTemplate.update("DELETE FROM recept WHERE id = ?", id);
+            if (zmazane == 0) {
+                throw new EntityNotFoundException("Recept s id " + id + " neexistuje");
+            }
+        } catch (DataIntegrityViolationException e) {
+            // recept naplánovaný v jedálničku (ON DELETE RESTRICT)
+            throw new EntityUndeletableException("Recept nemožno zmazať, lebo je v jedálničku.", e);
+        }
     }
 }
