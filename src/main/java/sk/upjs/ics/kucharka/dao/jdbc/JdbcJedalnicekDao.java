@@ -1,22 +1,29 @@
 package sk.upjs.ics.kucharka.dao.jdbc;
 
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import sk.upjs.ics.kucharka.dao.EntityNotFoundException;
 import sk.upjs.ics.kucharka.dao.JedalnicekDao;
 import sk.upjs.ics.kucharka.dao.JedalnicekPolozkaDao;
 import sk.upjs.ics.kucharka.entity.Jedalnicek;
 
+import java.time.LocalDate;
 import java.util.List;
 
-/*
- * Подсказки:
- *  - дата:  rs.getObject("datum_od", LocalDate.class)  ← сразу LocalDate, без java.sql.Date
- *  - getById: сначала сам jedálniček, потом jedalnicekPolozkaDao.getByJedalnicekId(id)
- *    и setPolozky(...).
- */
 public class JdbcJedalnicekDao implements JedalnicekDao {
 
     private final JdbcTemplate jdbcTemplate;
     private final JedalnicekPolozkaDao jedalnicekPolozkaDao;
+
+    private final RowMapper<Jedalnicek> mapper = (rs, rowNum) -> {
+        Jedalnicek j = new Jedalnicek();
+        j.setId(rs.getLong("id"));
+        j.setNazov(rs.getString("nazov"));
+        // dátum z DB rovno ako LocalDate
+        j.setDatumOd(rs.getObject("datum_od", LocalDate.class));
+        return j;
+    };
 
     public JdbcJedalnicekDao(JdbcTemplate jdbcTemplate, JedalnicekPolozkaDao jedalnicekPolozkaDao) {
         this.jdbcTemplate = jdbcTemplate;
@@ -25,21 +32,48 @@ public class JdbcJedalnicekDao implements JedalnicekDao {
 
     @Override
     public List<Jedalnicek> getAll() {
-        throw new UnsupportedOperationException("TODO");
+        // bez položiek, najnovší jedálniček prvý
+        return jdbcTemplate.query("SELECT id, nazov, datum_od FROM jedalnicek ORDER BY datum_od DESC, id DESC", mapper);
     }
 
     @Override
     public Jedalnicek getById(long id) {
-        throw new UnsupportedOperationException("TODO");
+        Jedalnicek j;
+        try {
+            j = jdbcTemplate.queryForObject("SELECT id, nazov, datum_od FROM jedalnicek WHERE id = ?", mapper, id);
+        } catch (EmptyResultDataAccessException e) {
+            throw new EntityNotFoundException("Jedálniček s id " + id + " neexistuje");
+        }
+        // položky načíta JedalnicekPolozkaDao (aj s receptami)
+        j.setPolozky(jedalnicekPolozkaDao.getByJedalnicekId(id));
+        return j;
     }
 
     @Override
     public Jedalnicek save(Jedalnicek jedalnicek) {
-        throw new UnsupportedOperationException("TODO");
+        // ukladá sa len "hlavička" – názov a dátum. Položky ukladá JedalnicekPolozkaDao.
+        if (jedalnicek.getId() == null) {
+            Long noveId = jdbcTemplate.queryForObject(
+                    "INSERT INTO jedalnicek (nazov, datum_od) VALUES (?, ?) RETURNING id",
+                    Long.class, jedalnicek.getNazov(), jedalnicek.getDatumOd());
+            jedalnicek.setId(noveId);
+        } else {
+            int zmenene = jdbcTemplate.update(
+                    "UPDATE jedalnicek SET nazov = ?, datum_od = ? WHERE id = ?",
+                    jedalnicek.getNazov(), jedalnicek.getDatumOd(), jedalnicek.getId());
+            if (zmenene == 0) {
+                throw new EntityNotFoundException("Jedálniček s id " + jedalnicek.getId() + " neexistuje");
+            }
+        }
+        return jedalnicek;
     }
 
     @Override
     public void delete(long id) {
-        throw new UnsupportedOperationException("TODO");
+        // položky jedálnička zmaže databáza sama (ON DELETE CASCADE)
+        int zmazane = jdbcTemplate.update("DELETE FROM jedalnicek WHERE id = ?", id);
+        if (zmazane == 0) {
+            throw new EntityNotFoundException("Jedálniček s id " + id + " neexistuje");
+        }
     }
 }
