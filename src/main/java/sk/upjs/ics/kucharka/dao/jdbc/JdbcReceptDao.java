@@ -13,18 +13,9 @@ import sk.upjs.ics.kucharka.entity.Kategoria;
 import sk.upjs.ics.kucharka.entity.Recept;
 import sk.upjs.ics.kucharka.entity.ReceptIngrediencia;
 
+import java.util.ArrayList;
 import java.util.List;
 
-/*
- * Подсказка к findByFilter (сделаем 8.12):
- *        StringBuilder sql = new StringBuilder(SELECT + "WHERE 1=1");
- *        List<Object> params = new ArrayList<>();
- *        if (filter.nazovObsahuje() != null) { sql.append(" AND r.nazov ILIKE ?"); params.add("%" + ... + "%"); }
- *        ...
- *        jdbcTemplate.query(sql.toString(), mapper, params.toArray());
- *    Для фильтра по ингредиенту: AND EXISTS (SELECT 1 FROM recept_ingrediencia ri WHERE ri.recept_id = r.id AND ri.ingrediencia_id = ?)
- *    НИКОГДА не склеивай значения прямо в строку SQL — только через "?" (SQL injection!).
- */
 public class JdbcReceptDao implements ReceptDao {
 
     /**
@@ -73,7 +64,34 @@ public class JdbcReceptDao implements ReceptDao {
 
     @Override
     public List<Recept> findByFilter(ReceptFilter filter) {
-        throw new UnsupportedOperationException("TODO – 8.12.");
+        // SQL skladáme po častiach: pre každé vyplnené pole filtra pridáme jednu podmienku.
+        // "WHERE 1=1" je vždy pravda – vďaka nemu môže každá podmienka začínať slovom AND.
+        StringBuilder sql = new StringBuilder(SELECT + "WHERE 1=1");
+        List<Object> parametre = new ArrayList<>();
+
+        if (filter.nazovObsahuje() != null && !filter.nazovObsahuje().isBlank()) {
+            // ILIKE = LIKE bez ohľadu na veľké/malé písmená; % = "čokoľvek pred/za"
+            sql.append(" AND r.nazov ILIKE ?");
+            parametre.add("%" + filter.nazovObsahuje().trim() + "%");
+        }
+        if (filter.kategoriaId() != null) {
+            sql.append(" AND r.kategoria_id = ?");
+            parametre.add(filter.kategoriaId());
+        }
+        if (filter.maxCasMin() != null) {
+            sql.append(" AND r.cas_pripravy_min <= ?");
+            parametre.add(filter.maxCasMin());
+        }
+        if (filter.ingredienciaId() != null) {
+            // recept, ku ktorému existuje riadok s touto ingredienciou
+            sql.append(" AND EXISTS (SELECT 1 FROM recept_ingrediencia ri"
+                    + " WHERE ri.recept_id = r.id AND ri.ingrediencia_id = ?)");
+            parametre.add(filter.ingredienciaId());
+        }
+        sql.append(" ORDER BY r.nazov");
+
+        // hodnoty NIKDY nelepíme priamo do SQL – iba cez "?" (ochrana pred SQL injection)
+        return jdbcTemplate.query(sql.toString(), mapper, parametre.toArray());
     }
 
     @Override

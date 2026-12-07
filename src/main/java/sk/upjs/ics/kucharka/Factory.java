@@ -10,7 +10,7 @@ import sk.upjs.ics.kucharka.dao.KategoriaDao;
 import sk.upjs.ics.kucharka.dao.ReceptDao;
 import sk.upjs.ics.kucharka.dao.ReceptIngredienciaDao;
 import sk.upjs.ics.kucharka.dao.ZasobaDao;
-import sk.upjs.ics.kucharka.dao.jdbc.JdbcKategoriaDao;
+import sk.upjs.ics.kucharka.dao.jdbc.*;
 import sk.upjs.ics.kucharka.service.NakupnyZoznamService;
 import sk.upjs.ics.kucharka.service.ReceptService;
 
@@ -64,43 +64,62 @@ public enum Factory {
     }
 
     public IngredienciaDao getIngredienciaDao() {
-        // TODO: по образцу getKategoriaDao()
-        throw new UnsupportedOperationException("TODO");
+        if (ingredienciaDao == null) {
+            ingredienciaDao = new JdbcIngredienciaDao(getJdbcTemplate());
+        }
+        return ingredienciaDao;
     }
 
     public ReceptIngredienciaDao getReceptIngredienciaDao() {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+        if (receptIngredienciaDao == null) {
+            receptIngredienciaDao = new JdbcReceptIngredienciaDao(getJdbcTemplate());
+        }
+        return receptIngredienciaDao;
     }
 
     public ReceptDao getReceptDao() {
-        // TODO: JdbcReceptDao нужен ещё и ReceptIngredienciaDao → передай getReceptIngredienciaDao()
-        throw new UnsupportedOperationException("TODO");
+        if (receptDao == null) {
+            // recept ukladá aj svoje ingrediencie → potrebuje ReceptIngredienciaDao
+            receptDao = new JdbcReceptDao(getJdbcTemplate(), getReceptIngredienciaDao());
+        }
+        return receptDao;
     }
 
     public JedalnicekPolozkaDao getJedalnicekPolozkaDao() {
-        // TODO: нужен getReceptDao()
-        throw new UnsupportedOperationException("TODO");
+        if (jedalnicekPolozkaDao == null) {
+            // položka načítava celý recept → potrebuje ReceptDao
+            jedalnicekPolozkaDao = new JdbcJedalnicekPolozkaDao(getJdbcTemplate(), getReceptDao());
+        }
+        return jedalnicekPolozkaDao;
     }
 
     public JedalnicekDao getJedalnicekDao() {
-        // TODO: нужен getJedalnicekPolozkaDao()
-        throw new UnsupportedOperationException("TODO");
+        if (jedalnicekDao == null) {
+            // jedálniček načítava svoje položky → potrebuje JedalnicekPolozkaDao
+            jedalnicekDao = new JdbcJedalnicekDao(getJdbcTemplate(), getJedalnicekPolozkaDao());
+        }
+        return jedalnicekDao;
     }
 
     public ZasobaDao getZasobaDao() {
-        // TODO
-        throw new UnsupportedOperationException("TODO");
+        if (zasobaDao == null) {
+            zasobaDao = new JdbcZasobaDao(getJdbcTemplate());
+        }
+        return zasobaDao;
     }
 
     public ReceptService getReceptService() {
-        // TODO: new ReceptService(getReceptDao(), getZasobaDao())
-        throw new UnsupportedOperationException("TODO");
+        if (receptService == null) {
+            receptService = new ReceptService(getReceptDao(), getZasobaDao());
+        }
+        return receptService;
     }
 
     public NakupnyZoznamService getNakupnyZoznamService() {
-        // TODO: new NakupnyZoznamService(getJedalnicekDao(), getZasobaDao())
-        throw new UnsupportedOperationException("TODO");
+        if (nakupnyZoznamService == null) {
+            nakupnyZoznamService = new NakupnyZoznamService(getJedalnicekDao(), getZasobaDao());
+        }
+        return nakupnyZoznamService;
     }
 
     private static String env(String name, String defaultValue) {

@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import sk.upjs.ics.kucharka.dao.EntityNotFoundException;
 import sk.upjs.ics.kucharka.dao.EntityUndeletableException;
 import sk.upjs.ics.kucharka.dao.ReceptDao;
+import sk.upjs.ics.kucharka.dao.ReceptFilter;
 import sk.upjs.ics.kucharka.dao.ReceptIngredienciaDao;
 import sk.upjs.ics.kucharka.entity.*;
 
@@ -145,5 +146,74 @@ class JdbcReceptDaoTest extends AbstractDaoTest {
     @Test
     void delete_neexistujuceId_hodiEntityNotFoundException() {
         assertThrows(EntityNotFoundException.class, () -> dao.delete(999));
+    }
+
+    // ---------- findByFilter ----------
+
+    /** Uloží 2 recepty: "Mrkvová polievka" (Polievky, 30 min, mrkva + cibuľa) a "Palacinky" (bez kategórie, 20 min, bez ingrediencií). */
+    private void ulozDvaRecepty() {
+        dao.save(novyRecept());
+        Recept palacinky = new Recept();
+        palacinky.setNazov("Palacinky");
+        palacinky.setPocetPorcii(2);
+        palacinky.setCasPripravyMin(20);
+        dao.save(palacinky);
+    }
+
+    @Test
+    void findByFilter_prazdnyFilter_vratiVsetko() {
+        ulozDvaRecepty();
+
+        assertEquals(2, dao.findByFilter(ReceptFilter.prazdny()).size());
+    }
+
+    @Test
+    void findByFilter_podlaCastiNazvu_bezOhladuNaVelkostPismen() {
+        ulozDvaRecepty();
+
+        List<Recept> vysledok = dao.findByFilter(new ReceptFilter("PALAC", null, null, null));
+
+        assertEquals(1, vysledok.size());
+        assertEquals("Palacinky", vysledok.get(0).getNazov());
+    }
+
+    @Test
+    void findByFilter_podlaKategorie() {
+        ulozDvaRecepty();
+
+        List<Recept> vysledok = dao.findByFilter(new ReceptFilter(null, polievky.getId(), null, null));
+
+        assertEquals(1, vysledok.size());
+        assertEquals("Mrkvová polievka", vysledok.get(0).getNazov());
+    }
+
+    @Test
+    void findByFilter_maxCas() {
+        ulozDvaRecepty();
+
+        List<Recept> vysledok = dao.findByFilter(new ReceptFilter(null, null, 25, null));
+
+        assertEquals(1, vysledok.size());
+        assertEquals("Palacinky", vysledok.get(0).getNazov());
+    }
+
+    @Test
+    void findByFilter_podlaIngrediencie() {
+        ulozDvaRecepty();
+
+        List<Recept> vysledok = dao.findByFilter(new ReceptFilter(null, null, null, mrkva.getId()));
+
+        assertEquals(1, vysledok.size());
+        assertEquals("Mrkvová polievka", vysledok.get(0).getNazov());
+    }
+
+    @Test
+    void findByFilter_viacPodmienokNaraz() {
+        ulozDvaRecepty();
+
+        // polievka obsahuje mrkvu, ale trvá 30 min → s limitom 25 min nevyhovuje nič
+        List<Recept> vysledok = dao.findByFilter(new ReceptFilter(null, null, 25, mrkva.getId()));
+
+        assertTrue(vysledok.isEmpty());
     }
 }
