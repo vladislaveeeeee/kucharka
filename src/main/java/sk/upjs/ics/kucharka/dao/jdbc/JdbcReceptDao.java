@@ -16,6 +16,13 @@ import sk.upjs.ics.kucharka.entity.ReceptIngrediencia;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * DAO pre tabuľku recept – implementácia {@link ReceptDao} cez JdbcTemplate.
+ *
+ * Recept má kategóriu (1:N, LEFT JOIN) a zoznam ingrediencií (M:N), ktoré načítava
+ * a ukladá cez {@link ReceptIngredienciaDao}. findByFilter skladá SQL podľa vyplnených
+ * polí filtra (hodnoty vždy cez "?", nikdy priamo v texte SQL).
+ */
 public class JdbcReceptDao implements ReceptDao {
 
     /**
@@ -32,6 +39,7 @@ public class JdbcReceptDao implements ReceptDao {
     private final JdbcTemplate jdbcTemplate;
     private final ReceptIngredienciaDao receptIngredienciaDao;
 
+    /** Prevedie riadok (recept + kategória z LEFT JOIN-u) na objekt Recept – bez ingrediencií. */
     private final RowMapper<Recept> mapper = (rs, rowNum) -> {
         Recept r = new Recept();
         r.setId(rs.getLong("id"));
@@ -51,6 +59,10 @@ public class JdbcReceptDao implements ReceptDao {
         return r;
     };
 
+    /**
+     * @param jdbcTemplate          pripojenie k databáze
+     * @param receptIngredienciaDao DAO na načítanie a uloženie ingrediencií receptu
+     */
     public JdbcReceptDao(JdbcTemplate jdbcTemplate, ReceptIngredienciaDao receptIngredienciaDao) {
         this.jdbcTemplate = jdbcTemplate;
         this.receptIngredienciaDao = receptIngredienciaDao;

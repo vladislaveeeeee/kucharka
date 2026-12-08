@@ -11,11 +11,18 @@ import sk.upjs.ics.kucharka.entity.Jedalnicek;
 import java.time.LocalDate;
 import java.util.List;
 
+/**
+ * DAO pre tabuľku jedalnicek – implementácia {@link JedalnicekDao} cez JdbcTemplate.
+ *
+ * Ukladá iba "hlavičku" jedálnička (názov, dátum začiatku týždňa); položky
+ * (vzťah 1:N) načítava cez {@link JedalnicekPolozkaDao}.
+ */
 public class JdbcJedalnicekDao implements JedalnicekDao {
 
     private final JdbcTemplate jdbcTemplate;
     private final JedalnicekPolozkaDao jedalnicekPolozkaDao;
 
+    /** Prevedie jeden riadok na objekt Jedalnicek – bez položiek. */
     private final RowMapper<Jedalnicek> mapper = (rs, rowNum) -> {
         Jedalnicek j = new Jedalnicek();
         j.setId(rs.getLong("id"));
@@ -25,6 +32,10 @@ public class JdbcJedalnicekDao implements JedalnicekDao {
         return j;
     };
 
+    /**
+     * @param jdbcTemplate         pripojenie k databáze
+     * @param jedalnicekPolozkaDao DAO na načítanie položiek jedálnička
+     */
     public JdbcJedalnicekDao(JdbcTemplate jdbcTemplate, JedalnicekPolozkaDao jedalnicekPolozkaDao) {
         this.jdbcTemplate = jdbcTemplate;
         this.jedalnicekPolozkaDao = jedalnicekPolozkaDao;

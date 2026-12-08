@@ -7,11 +7,16 @@ import sk.upjs.ics.kucharka.entity.ReceptIngrediencia;
 
 import java.util.List;
 
-/** Riadky tabuľky recept_ingrediencia: ktorá ingrediencia je v ktorom recepte a koľko. */
+/**
+ * DAO pre tabuľku recept_ingrediencia – väzba M:N medzi receptom a ingredienciou
+ * s atribútom mnozstvo (ktorá ingrediencia je v ktorom recepte a koľko jej treba).
+ * Používa ho najmä JdbcReceptDao pri načítaní a ukladaní receptu.
+ */
 public class JdbcReceptIngredienciaDao implements ReceptIngredienciaDao {
 
     private final JdbcTemplate jdbcTemplate;
 
+    /** Prevedie riadok (väzba + ingrediencia z JOIN-u) na objekt ReceptIngrediencia. */
     private final RowMapper<ReceptIngrediencia> mapper = (rs, rowNum) -> {
         ReceptIngrediencia ri = new ReceptIngrediencia();
         ri.setReceptId(rs.getLong("recept_id"));
@@ -20,6 +25,7 @@ public class JdbcReceptIngredienciaDao implements ReceptIngredienciaDao {
         return ri;
     };
 
+    /** @param jdbcTemplate pripojenie k databáze (dostane ho z Factory, v testoch z AbstractDaoTest) */
     public JdbcReceptIngredienciaDao(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }

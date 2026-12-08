@@ -11,12 +11,16 @@ import sk.upjs.ics.kucharka.entity.Recept;
 import java.time.DayOfWeek;
 import java.util.List;
 
-/** Riadky tabuľky jedalnicek_polozka: ktorý recept v ktorý deň a pre koľko porcií. */
+/**
+ * DAO pre tabuľku jedalnicek_polozka: ktorý recept v ktorý deň týždňa a pre koľko porcií.
+ * Deň je v databáze číslo 1–7, v Jave {@link java.time.DayOfWeek}.
+ */
 public class JdbcJedalnicekPolozkaDao implements JedalnicekPolozkaDao {
 
     private final JdbcTemplate jdbcTemplate;
     private final ReceptDao receptDao;
 
+    /** Prevedie jeden riadok na JedalnicekPolozka; recept má zatiaľ vyplnené iba id. */
     private final RowMapper<JedalnicekPolozka> mapper = (rs, rowNum) -> {
         JedalnicekPolozka p = new JedalnicekPolozka();
         p.setId(rs.getLong("id"));
@@ -31,6 +35,10 @@ public class JdbcJedalnicekPolozkaDao implements JedalnicekPolozkaDao {
         return p;
     };
 
+    /**
+     * @param jdbcTemplate pripojenie k databáze
+     * @param receptDao    DAO na načítanie celého receptu (aj s ingredienciami) ku každej položke
+     */
     public JdbcJedalnicekPolozkaDao(JdbcTemplate jdbcTemplate, ReceptDao receptDao) {
         this.jdbcTemplate = jdbcTemplate;
         this.receptDao = receptDao;
