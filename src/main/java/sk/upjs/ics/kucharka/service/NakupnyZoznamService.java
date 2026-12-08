@@ -2,10 +2,19 @@ package sk.upjs.ics.kucharka.service;
 
 import sk.upjs.ics.kucharka.dao.JedalnicekDao;
 import sk.upjs.ics.kucharka.dao.ZasobaDao;
+import sk.upjs.ics.kucharka.entity.Ingrediencia;
+import sk.upjs.ics.kucharka.entity.Jedalnicek;
 import sk.upjs.ics.kucharka.entity.JedalnicekPolozka;
+import sk.upjs.ics.kucharka.entity.Recept;
+import sk.upjs.ics.kucharka.entity.ReceptIngrediencia;
 import sk.upjs.ics.kucharka.entity.Zasoba;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * HLAVNÁ BIZNIS LOGIKA PROJEKTU: z jedálnička vypočíta nákupný zoznam.
@@ -28,8 +37,8 @@ public class NakupnyZoznamService {
      * a zavolá {@link #vypocitaj(List, List)}.
      */
     public List<PolozkaNakupu> vytvorZoznam(long jedalnicekId) {
-        // TODO: 2 строки — загрузить jedálniček (с položkami) и все запасы, вызвать vypocitaj(...)
-        throw new UnsupportedOperationException("TODO");
+        Jedalnicek jedalnicek = jedalnicekDao.getById(jedalnicekId);   // aj s položkami a receptami
+        return vypocitaj(jedalnicek.getPolozky(), zasobaDao.getAll());
     }
 
     /**
@@ -45,12 +54,46 @@ public class NakupnyZoznamService {
      * streda 4 porcie) → 100 + 200 = 300 ml. Doma máme 120 ml → kúpiť 180 ml.
      */
     public static List<PolozkaNakupu> vypocitaj(List<JedalnicekPolozka> polozky, List<Zasoba> zasoby) {
-        // TODO: подсказка — Map<Long, Double> (id ингредиента → сколько нужно) + Map<Long, Ingrediencia>,
-        //  чтобы потом собрать PolozkaNakupu. Сортировка:
-        //  Comparator.comparing((PolozkaNakupu p) -> p.ingrediencia().getOddelenie())
-        //            .thenComparing(p -> p.ingrediencia().getNazov())
-        //  ОСТОРОЖНО: 2 / 4 в Java для int = 0! Нужно деление в double.
-        throw new UnsupportedOperationException("TODO");
+        // id ingrediencie → koľko jej treba spolu za celý jedálniček
+        Map<Long, Double> potrebne = new HashMap<>();
+        // id ingrediencie → samotná ingrediencia (aby sme na konci vedeli jej názov, jednotku...)
+        Map<Long, Ingrediencia> ingrediencie = new HashMap<>();
+
+        // 1) sčítame, koľko čoho treba
+        for (JedalnicekPolozka polozka : polozky) {
+            Recept recept = polozka.getRecept();
+            // (double) je dôležitý: 2 / 4 pre int je 0, pre double 0.5
+            double pomer = (double) polozka.getPocetPorcii() / recept.getPocetPorcii();
+
+            for (ReceptIngrediencia ri : recept.getIngrediencie()) {
+                Long id = ri.getIngrediencia().getId();
+                double mnozstvo = ri.getMnozstvo() * pomer;
+                potrebne.put(id, potrebne.getOrDefault(id, 0.0) + mnozstvo);
+                ingrediencie.put(id, ri.getIngrediencia());
+            }
+        }
+
+        // 2) odpočítame, čo už máme doma
+        for (Zasoba zasoba : zasoby) {
+            Long id = zasoba.getIngrediencia().getId();
+            if (potrebne.containsKey(id)) {
+                potrebne.put(id, potrebne.get(id) - zasoba.getMnozstvo());
+            }
+        }
+
+        // 3) do zoznamu dáme len to, čoho treba kúpiť viac ako 0
+        List<PolozkaNakupu> vysledok = new ArrayList<>();
+        for (Long id : potrebne.keySet()) {
+            double kupit = potrebne.get(id);
+            if (kupit > 0.0001) {   // malá tolerancia kvôli zaokrúhľovaniu desatinných čísel
+                vysledok.add(new PolozkaNakupu(ingrediencie.get(id), kupit));
+            }
+        }
+
+        // 4) zoradíme podľa oddelenia v obchode a potom podľa názvu
+        vysledok.sort(Comparator.comparing((PolozkaNakupu p) -> p.ingrediencia().getOddelenie())
+                .thenComparing(p -> p.ingrediencia().getNazov()));
+        return vysledok;
     }
 
     /**
@@ -58,7 +101,14 @@ public class NakupnyZoznamService {
      * (ak ingrediencia v špajzi ešte nie je, vytvorí nový záznam).
      */
     public void pridajKupeneDoSpajze(List<PolozkaNakupu> kupene) {
-        // TODO: для каждой позиции zasobaDao.getByIngredienciaId(...) → прибавить → zasobaDao.save(...)
-        throw new UnsupportedOperationException("TODO");
+        for (PolozkaNakupu polozka : kupene) {
+            Optional<Zasoba> doma = zasobaDao.getByIngredienciaId(polozka.ingrediencia().getId());
+            double uzMam = doma.isPresent() ? doma.get().getMnozstvo() : 0;
+
+            Zasoba zasoba = new Zasoba();
+            zasoba.setIngrediencia(polozka.ingrediencia());
+            zasoba.setMnozstvo(uzMam + polozka.mnozstvo());
+            zasobaDao.save(zasoba);   // upsert: nový záznam alebo zmena množstva
+        }
     }
 }
