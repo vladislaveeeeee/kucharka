@@ -8,13 +8,9 @@ import sk.upjs.ics.kucharka.entity.Kategoria;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/*
- * Образец теста DAO. Когда реализуешь метод — убери @Disabled у его теста и напиши тело.
- * Схема каждого теста: Arrange (подготовь данные) → Act (вызови метод) → Assert (проверь).
- *
- * Для остальных DAO создай такие же классы: JdbcIngredienciaDaoTest, JdbcReceptDaoTest, ...
- * (в IntelliJ: курсор на имени класса DAO → Cmd+Shift+T → Create New Test).
- * Требование курса: протестированы ВСЕ DAO.
+/**
+ * Testy JdbcKategoriaDao nad testovacou databázou z Testcontainers (pozri AbstractDaoTest).
+ * Každý test: pripraviť dáta (Arrange) → zavolať metódu (Act) → overiť výsledok (Assert).
  */
 class JdbcKategoriaDaoTest extends AbstractDaoTest {
 

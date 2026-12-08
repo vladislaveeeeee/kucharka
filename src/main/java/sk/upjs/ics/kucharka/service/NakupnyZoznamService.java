@@ -27,6 +27,10 @@ public class NakupnyZoznamService {
     private final JedalnicekDao jedalnicekDao;
     private final ZasobaDao zasobaDao;
 
+    /**
+     * @param jedalnicekDao odkiaľ berieme jedálniček (s položkami a receptami)
+     * @param zasobaDao     odkiaľ berieme a kam ukladáme zásoby v špajzi
+     */
     public NakupnyZoznamService(JedalnicekDao jedalnicekDao, ZasobaDao zasobaDao) {
         this.jedalnicekDao = jedalnicekDao;
         this.zasobaDao = zasobaDao;

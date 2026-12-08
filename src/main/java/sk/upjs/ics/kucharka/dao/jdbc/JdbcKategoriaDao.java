@@ -1,6 +1,5 @@
 package sk.upjs.ics.kucharka.dao.jdbc;
 
-
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import sk.upjs.ics.kucharka.dao.EntityNotFoundException;
@@ -10,30 +9,22 @@ import org.springframework.jdbc.core.RowMapper;
 
 import java.util.List;
 
-/*
- * С этого класса начинай DAO-часть — он самый простой (2 колонки, без связей).
- * Когда он заработает и пройдут тесты, остальные DAO делаются по тому же образцу.
+/**
+ * DAO pre tabuľku kategoria – implementácia {@link KategoriaDao} cez JdbcTemplate.
  *
- * Подсказки:
- *  - RowMapper<Kategoria> заведи один раз как поле:
- *        private final RowMapper<Kategoria> mapper = (rs, rowNum) -> { ... };
- *  - getAll:   jdbcTemplate.query("SELECT ... ORDER BY nazov", mapper)
- *  - getById:  jdbcTemplate.queryForObject(...) бросает EmptyResultDataAccessException,
- *              если строки нет → поймай её и брось нашу EntityNotFoundException.
- *  - save (INSERT): нужен сгенерированный id → SimpleJdbcInsert
- *              .withTableName("kategoria").usingGeneratedKeyColumns("id")
- *              и executeAndReturnKey(...) — или KeyHolder (как на лекции).
- *  - save (UPDATE) и delete: jdbcTemplate.update(...) возвращает количество изменённых строк;
- *              если 0 → EntityNotFoundException.
+ * Najjednoduchšie DAO projektu (2 stĺpce, bez väzieb) a vzor pre ostatné:
+ * getAll/getById cez SELECT + RowMapper, save = INSERT alebo UPDATE podľa id, delete = DELETE.
  */
 public class JdbcKategoriaDao implements KategoriaDao {
 
     private final JdbcTemplate jdbcTemplate;
 
+    /** @param jdbcTemplate pripojenie k databáze (dostane ho z Factory, v testoch z AbstractDaoTest) */
     public JdbcKategoriaDao(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    /** Prevedie jeden riadok výsledku SELECT-u na objekt Kategoria. */
     private final RowMapper<Kategoria> mapper = (rs, rowNum) -> {
         Kategoria k = new Kategoria();
         k.setId(rs.getLong("id"));

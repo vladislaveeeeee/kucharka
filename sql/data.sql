@@ -1,5 +1,4 @@
 -- Ukážkové dáta, aby aplikácia nebola po spustení prázdna.
--- TODO (ты): добавь ещё 3–5 рецептов, чтобы на обороне было что показать.
 
 INSERT INTO kategoria (nazov) VALUES
     ('Polievka'),

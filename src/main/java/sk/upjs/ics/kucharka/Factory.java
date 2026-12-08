@@ -55,7 +55,7 @@ public enum Factory {
         return jdbcTemplate;
     }
 
-    /** Toto je vzor – ostatné gettery napíš rovnako. */
+    /** DAO pre kategórie receptov. */
     public KategoriaDao getKategoriaDao() {
         if (kategoriaDao == null) {
             kategoriaDao = new JdbcKategoriaDao(getJdbcTemplate());
@@ -63,6 +63,7 @@ public enum Factory {
         return kategoriaDao;
     }
 
+    /** DAO pre ingrediencie. */
     public IngredienciaDao getIngredienciaDao() {
         if (ingredienciaDao == null) {
             ingredienciaDao = new JdbcIngredienciaDao(getJdbcTemplate());
@@ -70,6 +71,7 @@ public enum Factory {
         return ingredienciaDao;
     }
 
+    /** DAO pre ingrediencie v receptoch (väzba M:N s množstvom). */
     public ReceptIngredienciaDao getReceptIngredienciaDao() {
         if (receptIngredienciaDao == null) {
             receptIngredienciaDao = new JdbcReceptIngredienciaDao(getJdbcTemplate());
@@ -77,6 +79,7 @@ public enum Factory {
         return receptIngredienciaDao;
     }
 
+    /** DAO pre recepty. */
     public ReceptDao getReceptDao() {
         if (receptDao == null) {
             // recept ukladá aj svoje ingrediencie → potrebuje ReceptIngredienciaDao
@@ -85,6 +88,7 @@ public enum Factory {
         return receptDao;
     }
 
+    /** DAO pre položky jedálnička. */
     public JedalnicekPolozkaDao getJedalnicekPolozkaDao() {
         if (jedalnicekPolozkaDao == null) {
             // položka načítava celý recept → potrebuje ReceptDao
@@ -93,6 +97,7 @@ public enum Factory {
         return jedalnicekPolozkaDao;
     }
 
+    /** DAO pre jedálničky. */
     public JedalnicekDao getJedalnicekDao() {
         if (jedalnicekDao == null) {
             // jedálniček načítava svoje položky → potrebuje JedalnicekPolozkaDao
@@ -101,6 +106,7 @@ public enum Factory {
         return jedalnicekDao;
     }
 
+    /** DAO pre zásoby v špajzi. */
     public ZasobaDao getZasobaDao() {
         if (zasobaDao == null) {
             zasobaDao = new JdbcZasobaDao(getJdbcTemplate());
@@ -108,6 +114,7 @@ public enum Factory {
         return zasobaDao;
     }
 
+    /** Služba „Čo uvarím?“ a prepočet receptu na iný počet porcií. */
     public ReceptService getReceptService() {
         if (receptService == null) {
             receptService = new ReceptService(getReceptDao(), getZasobaDao());
@@ -115,6 +122,7 @@ public enum Factory {
         return receptService;
     }
 
+    /** Služba na výpočet nákupného zoznamu z jedálnička. */
     public NakupnyZoznamService getNakupnyZoznamService() {
         if (nakupnyZoznamService == null) {
             nakupnyZoznamService = new NakupnyZoznamService(getJedalnicekDao(), getZasobaDao());

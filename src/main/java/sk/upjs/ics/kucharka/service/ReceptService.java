@@ -19,6 +19,10 @@ public class ReceptService {
     private final ReceptDao receptDao;
     private final ZasobaDao zasobaDao;
 
+    /**
+     * @param receptDao odkiaľ berieme recepty
+     * @param zasobaDao odkiaľ berieme zásoby v špajzi
+     */
     public ReceptService(ReceptDao receptDao, ZasobaDao zasobaDao) {
         this.receptDao = receptDao;
         this.zasobaDao = zasobaDao;

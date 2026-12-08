@@ -14,10 +14,17 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 
+/**
+ * DAO pre tabuľku ingrediencia – implementácia {@link IngredienciaDao} cez JdbcTemplate.
+ *
+ * Enumy Jednotka a Oddelenie sú v databáze uložené ako text (napr. "G", "MLIECNE").
+ * Ingredienciu použitú v recepte databáza nedovolí zmazať → EntityUndeletableException.
+ */
 public class JdbcIngredienciaDao implements IngredienciaDao {
 
     private final JdbcTemplate jdbcTemplate;
 
+    /** @param jdbcTemplate pripojenie k databáze (dostane ho z Factory, v testoch z AbstractDaoTest) */
     public JdbcIngredienciaDao(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }

@@ -8,6 +8,12 @@ import sk.upjs.ics.kucharka.entity.Zasoba;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * DAO pre tabuľku zasoba (špajza) – implementácia {@link ZasobaDao} cez JdbcTemplate.
+ *
+ * Vzťah 1:1 s ingredienciou: pre každú ingredienciu najviac jeden záznam,
+ * preto save robí "upsert" (INSERT ... ON CONFLICT DO UPDATE).
+ */
 public class JdbcZasobaDao implements ZasobaDao {
 
     /** Zásoba + jej ingrediencia v jednom dotaze (JOIN). Stĺpce ingrediencie majú prefix i_. */
@@ -20,6 +26,7 @@ public class JdbcZasobaDao implements ZasobaDao {
 
     private final JdbcTemplate jdbcTemplate;
 
+    /** Prevedie riadok (zásoba + ingrediencia z JOIN-u) na objekt Zasoba. */
     private final RowMapper<Zasoba> mapper = (rs, rowNum) -> {
         Zasoba z = new Zasoba();
         z.setIngrediencia(JdbcIngredienciaDao.mapIngrediencia(rs, "i_"));
@@ -27,6 +34,7 @@ public class JdbcZasobaDao implements ZasobaDao {
         return z;
     };
 
+    /** @param jdbcTemplate pripojenie k databáze (dostane ho z Factory, v testoch z AbstractDaoTest) */
     public JdbcZasobaDao(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
