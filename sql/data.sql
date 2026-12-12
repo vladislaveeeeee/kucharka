@@ -39,7 +39,7 @@ INSERT INTO recept_ingrediencia (recept_id, ingrediencia_id, mnozstvo) VALUES
     (2, 5, 2);
 
 INSERT INTO jedalnicek (nazov, datum_od) VALUES
-    ('Prvý týždeň', CURRENT_DATE);
+    ('Prvý týždeň', date_trunc('week', CURRENT_DATE)::date);   -- pondelok aktuálneho týždňa
 
 INSERT INTO jedalnicek_polozka (jedalnicek_id, recept_id, den, pocet_porcii) VALUES
     (1, 1, 1, 2),
