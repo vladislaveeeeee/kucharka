@@ -31,10 +31,12 @@ CREATE TABLE recept_ingrediencia (
     PRIMARY KEY (recept_id, ingrediencia_id)
 );
 
+-- Jedálniček = plán na jeden týždeň. datum_od je vždy pondelok (ISODOW 1)
+-- a na každý týždeň môže byť najviac jeden jedálniček (UNIQUE).
 CREATE TABLE jedalnicek (
     id       BIGSERIAL PRIMARY KEY,
     nazov    VARCHAR(100) NOT NULL,
-    datum_od DATE NOT NULL
+    datum_od DATE NOT NULL UNIQUE CHECK (EXTRACT(ISODOW FROM datum_od) = 1)
 );
 
 -- Jeden riadok = jeden recept v jeden deň jedálnička

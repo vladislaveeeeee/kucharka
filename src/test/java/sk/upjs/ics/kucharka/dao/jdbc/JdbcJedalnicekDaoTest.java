@@ -2,6 +2,7 @@ package sk.upjs.ics.kucharka.dao.jdbc;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataIntegrityViolationException;
 import sk.upjs.ics.kucharka.dao.EntityNotFoundException;
 import sk.upjs.ics.kucharka.dao.JedalnicekDao;
 import sk.upjs.ics.kucharka.dao.JedalnicekPolozkaDao;
@@ -139,5 +140,21 @@ class JdbcJedalnicekDaoTest extends AbstractDaoTest {
     void delete_neexistujuceId_hodiEntityNotFoundException() {
         assertThrows(EntityNotFoundException.class, () -> dao.delete(999));
         assertThrows(EntityNotFoundException.class, () -> polozkaDao.delete(999));
+    }
+
+    @Test
+    void save_druhyJedalnicekNaTenIstyTyzden_databazaHoNedovoli() {
+        ulozJedalnicek("Týždeň 1", LocalDate.of(2026, 12, 7));
+
+        // UNIQUE na datum_od: na jeden týždeň najviac jeden jedálniček
+        assertThrows(DataIntegrityViolationException.class,
+                () -> ulozJedalnicek("Iný názov", LocalDate.of(2026, 12, 7)));
+    }
+
+    @Test
+    void save_datumOdNieJePondelok_databazaHoNedovoli() {
+        // CHECK: jedálniček musí začínať pondelkom (2026-12-09 je streda)
+        assertThrows(DataIntegrityViolationException.class,
+                () -> ulozJedalnicek("Streda", LocalDate.of(2026, 12, 9)));
     }
 }
