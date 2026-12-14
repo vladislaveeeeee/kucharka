@@ -2,16 +2,18 @@ package sk.upjs.ics.kucharka.gui;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.control.TreeView;
 
 /**
- * Okno 5 – nákupný zoznam vypočítaný z jedálnička (obsah sa "vypočíta z DB" → netriviálne okno).
+ * Okno 5 – nákupný zoznam vypočítaný z jedálnička.
  *
- * Plán okna:
- *  - zoznam zoskupený podľa oddelenia: TreeView (oddelenie → položky) alebo ListView s CheckBox-mi
- *  - každá položka: CheckBox "kúpené", názov, množstvo, jednotka
- *  - tlačidlá: "Pridať kúpené do špajze", "Kopírovať ako text" (do schránky – Clipboard)
+ * Strom zoskupený podľa oddelenia (TreeView: oddelenie → PolozkaNakupu),
+ * zaškrtávanie kúpených položiek, tlačidlá „do špajze“ a „kopírovať ako text“.
+ * Logiku (výpočet zoznamu, zaškrtávanie, špajza, clipboard) doplní Vladyslav.
  */
 public class NakupnyZoznamController {
+
+    @FXML private TreeView<Object> stromZoznamu;
 
     private final long jedalnicekId;
 
@@ -21,16 +23,17 @@ public class NakupnyZoznamController {
 
     @FXML
     void initialize() {
-        // TODO: nakupnyZoznamService.vytvorZoznam(jedalnicekId) → zobraziť
+        // TODO (Vladyslav): Factory.INSTANCE.getNakupnyZoznamService().vytvorZoznam(jedalnicekId)
+        //  → naplniť stromZoznamu: root (hidden) → deti = Oddelenie → deti položiek = PolozkaNakupu
     }
 
     @FXML
     void onPridatDoSpajze(ActionEvent event) {
-        // TODO: vyber zaškrtnuté položky → nakupnyZoznamService.pridajKupeneDoSpajze(...) → obnov zoznam
+        // TODO (Vladyslav): zaškrtnuté položky → pridať do špajze cez ZasobaDao → obnoviť zoznam
     }
 
     @FXML
     void onKopirovat(ActionEvent event) {
-        // TODO: poskladať text a vložiť do Clipboard.getSystemClipboard()
+        // TODO (Vladyslav): poskladať text zoznamu → Clipboard.getSystemClipboard().setContent(...)
     }
 }

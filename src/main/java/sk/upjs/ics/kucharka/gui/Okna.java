@@ -24,6 +24,7 @@ public final class Okna {
 
     private static final String BUNDLE = "sk.upjs.ics.kucharka.i18n.messages";
     private static final String CSS = "/sk/upjs/ics/kucharka/css/aplikacia.css";
+    private static final String OKNA_CSS = "/sk/upjs/ics/kucharka/css/okna.css";
 
     /** Aktuálny jazyk. Pri štarte podľa systému; ak ho nepodporujeme, použije sa messages.properties (angličtina). */
     private static Locale jazyk = Locale.getDefault();
@@ -43,6 +44,7 @@ public final class Okna {
     /** Hlavné okno – použije Stage, ktorý dostaneme od JavaFX v App.start(). */
     public static void otvorHlavneOkno(Stage stage, Object controller) {
         stage.setScene(new Scene(nacitaj("HlavneOkno.fxml", controller)));
+        Tema.aplikuj(stage.getScene());
         stage.setTitle(texty().getString("hlavne.titulok"));
         stage.show();
     }
@@ -60,6 +62,7 @@ public final class Okna {
     public static Stage otvor(String fxml, Object controller, String titulokKey, Window owner, boolean modalne) {
         Stage stage = new Stage();
         stage.setScene(new Scene(nacitaj(fxml, controller)));
+        Tema.aplikuj(stage.getScene());
         stage.setTitle(texty().getString(titulokKey));
         stage.initOwner(owner);
         if (modalne) {
@@ -77,6 +80,7 @@ public final class Okna {
             loader.setController(controller);
             Parent root = loader.load();
             root.getStylesheets().add(Okna.class.getResource(CSS).toExternalForm());
+            root.getStylesheets().add(Okna.class.getResource(OKNA_CSS).toExternalForm());
             return root;
         } catch (IOException e) {
             throw new RuntimeException("Nepodarilo sa načítať " + fxml, e);
