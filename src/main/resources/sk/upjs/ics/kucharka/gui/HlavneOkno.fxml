@@ -30,8 +30,6 @@
             <Button onAction="#onIngrediencie" text="%hlavne.ingrediencie" />
             <Button onAction="#onJedalnicky" text="%hlavne.jedalnicky" />
             <Button onAction="#onSpajza" text="%hlavne.spajza" />
-            <Region HBox.hgrow="ALWAYS" />
-            <Button onAction="#onPrepniTemu" text="%hlavne.tema" />
          </items>
       </ToolBar>
    </top>

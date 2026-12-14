@@ -16,16 +16,16 @@
             style="-fx-background-image: url('/sk/upjs/ics/kucharka/img/pozadie-varenie.jpg'); -fx-background-size: cover; -fx-background-position: center; -fx-background-repeat: no-repeat;"
             xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
    <top>
-      <VBox spacing="8.0" styleClass="panel">
+      <VBox spacing="8.0" style="-fx-background-color: rgba(255,255,255,0.75); -fx-background-radius: 10; -fx-padding: 10;">
          <HBox spacing="8.0" alignment="CENTER_LEFT">
             <Label text="%jedalnicek.vyber" style="-fx-font-weight: bold;" />
             <ComboBox fx:id="comboJedalnicek" prefWidth="220.0" />
             <Button mnemonicParsing="false" onAction="#novyJedalnicek" text="%jedalnicek.novy"
-                    styleClass="btn-pridat" />
+                    style="-fx-background-color: #2E7D32; -fx-text-fill: white; -fx-background-radius: 8; -fx-padding: 6 16;" />
             <Button mnemonicParsing="false" onAction="#zmazatJedalnicek" text="%jedalnicek.zmazatJedalnicek"
-                    styleClass="btn-zmazat" />
+                    style="-fx-background-color: #C62828; -fx-text-fill: white; -fx-background-radius: 8; -fx-padding: 6 16;" />
             <Button mnemonicParsing="false" onAction="#onNakupnyZoznam" text="%jedalnicek.nakupnyZoznam"
-                    styleClass="btn-info" />
+                    style="-fx-background-color: #EF6C00; -fx-text-fill: white; -fx-background-radius: 8; -fx-padding: 6 16;" />
          </HBox>
          <HBox spacing="8.0" alignment="CENTER_LEFT">
             <Label text="%jedalnicek.novyNazov" />
@@ -35,7 +35,7 @@
       </VBox>
    </top>
    <center>
-      <TableView fx:id="tabulkaPolozky" BorderPane.alignment="CENTER">
+      <TableView fx:id="tabulkaPolozky" BorderPane.alignment="CENTER" style="-fx-background-color: rgba(255,255,255,0.85); -fx-background-radius: 10;">
          <columns>
             <TableColumn fx:id="stlpecDen" prefWidth="120.0" text="%jedalnicek.stlpec.den" />
             <TableColumn fx:id="stlpecRecept" prefWidth="300.0" text="%jedalnicek.stlpec.recept" />
@@ -47,14 +47,14 @@
       </TableView>
    </center>
    <bottom>
-      <HBox spacing="8.0" alignment="CENTER_LEFT" styleClass="panel">
+      <HBox spacing="8.0" alignment="CENTER_LEFT" style="-fx-background-color: rgba(255,255,255,0.75); -fx-background-radius: 10; -fx-padding: 10;">
          <ComboBox fx:id="comboDen" prefWidth="140.0" />
          <ComboBox fx:id="comboRecept" prefWidth="280.0" HBox.hgrow="ALWAYS" />
          <Spinner fx:id="spinnerPorcie" prefWidth="90.0" />
          <Button mnemonicParsing="false" onAction="#pridatPolozku" text="%jedalnicek.pridatPolozku"
-                 styleClass="btn-pridat" />
+                 style="-fx-background-color: #2E7D32; -fx-text-fill: white; -fx-background-radius: 8; -fx-padding: 6 16;" />
          <Button mnemonicParsing="false" onAction="#zmazatPolozku" text="%jedalnicek.zmazatPolozku"
-                 styleClass="btn-zmazat" />
+                 style="-fx-background-color: #C62828; -fx-text-fill: white; -fx-background-radius: 8; -fx-padding: 6 16;" />
       </HBox>
    </bottom>
 </BorderPane>

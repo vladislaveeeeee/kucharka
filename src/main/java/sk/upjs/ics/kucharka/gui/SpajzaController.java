@@ -41,6 +41,7 @@ public class SpajzaController {
 
     @FXML
     void initialize() {
+        tabulka.getStylesheets().add(getClass().getResource("/sk/upjs/ics/kucharka/css/spajza-okno.css").toExternalForm());
         ZasobaDao zasobaDao = Factory.INSTANCE.getZasobaDao();
 
         // načítaj špajzu z databázy

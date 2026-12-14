@@ -17,7 +17,7 @@
             style="-fx-background-image: url('/sk/upjs/ics/kucharka/img/pozadie.jpg'); -fx-background-size: cover; -fx-background-position: center; -fx-background-repeat: no-repeat;"
             xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
    <top>
-      <GridPane hgap="8.0" vgap="8.0" styleClass="panel">
+      <GridPane hgap="8.0" vgap="8.0" style="-fx-background-color: rgba(255,255,255,0.75); -fx-background-radius: 10; -fx-padding: 10;">
          <Label text="%receptEdit.nazov" GridPane.rowIndex="0" GridPane.columnIndex="0" />
          <TextField fx:id="poleNazov" promptText="%receptEdit.promptNazov" GridPane.rowIndex="0" GridPane.columnIndex="1" />
          <Label text="%receptEdit.kategoria" GridPane.rowIndex="0" GridPane.columnIndex="2" />
@@ -32,7 +32,7 @@
       </GridPane>
    </top>
    <center>
-      <VBox spacing="8.0" styleClass="panel">
+      <VBox spacing="8.0" style="-fx-background-color: rgba(255,255,255,0.75); -fx-background-radius: 10; -fx-padding: 10;">
          <TableView fx:id="tabulkaIngrediencie" VBox.vgrow="ALWAYS">
             <columns>
                <TableColumn fx:id="stlpecIngrediencia" prefWidth="250.0" text="%receptEdit.stlpec.ingrediencia" />
@@ -47,18 +47,18 @@
             <ComboBox fx:id="comboIngrediencia" prefWidth="250.0" />
             <TextField fx:id="poleMnozstvo" promptText="%receptEdit.promptMnozstvo" prefWidth="120.0" />
             <Button mnemonicParsing="false" onAction="#onPridatIngredienciu" text="%receptEdit.pridatIngredienciu"
-                    styleClass="btn-pridat" />
+                    style="-fx-background-color: #2E7D32; -fx-text-fill: white; -fx-background-radius: 8; -fx-padding: 6 16;" />
             <Button mnemonicParsing="false" onAction="#onOdobratIngredienciu" text="%receptEdit.odobratIngredienciu"
-                    styleClass="btn-zmazat" />
+                    style="-fx-background-color: #C62828; -fx-text-fill: white; -fx-background-radius: 8; -fx-padding: 6 16;" />
          </HBox>
       </VBox>
    </center>
    <bottom>
-      <HBox spacing="8.0" alignment="CENTER_RIGHT" styleClass="panel">
+      <HBox spacing="8.0" alignment="CENTER_RIGHT" style="-fx-background-color: rgba(255,255,255,0.75); -fx-background-radius: 10; -fx-padding: 10;">
          <Button mnemonicParsing="false" onAction="#onUlozit" text="%receptEdit.ulozit"
-                 styleClass="btn-ulozit" />
+                 style="-fx-background-color: #1565C0; -fx-text-fill: white; -fx-background-radius: 8; -fx-padding: 6 16;" />
          <Button mnemonicParsing="false" onAction="#onZrusit" text="%receptEdit.zrusit"
-                 styleClass="btn-sedy" />
+                 style="-fx-background-color: #757575; -fx-text-fill: white; -fx-background-radius: 8; -fx-padding: 6 16;" />
       </HBox>
    </bottom>
 </BorderPane>

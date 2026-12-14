@@ -37,6 +37,7 @@ public class JedalnicekController {
 
     @FXML
     void initialize() {
+        tabulkaPolozky.getStylesheets().add(getClass().getResource("/sk/upjs/ics/kucharka/css/spajza-okno.css").toExternalForm());
 
         JedalnicekDao jedalnicekDao = Factory.INSTANCE.getJedalnicekDao();
 

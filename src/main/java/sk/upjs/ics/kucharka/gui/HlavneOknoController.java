@@ -111,11 +111,6 @@ public class HlavneOknoController {
         Okna.otvor("SpajzaOkno.fxml", new SpajzaController(), "spajza.titulok", okno(event), false);
     }
 
-    @FXML
-    void onPrepniTemu(ActionEvent event) {
-        Tema.prepni();
-    }
-
     private static Window okno(ActionEvent event) {
         return ((Node) event.getSource()).getScene().getWindow();
     }

@@ -14,7 +14,7 @@
             xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1">
     <top>
         <HBox spacing="8.0" BorderPane.alignment="CENTER"
-              styleClass="panel">
+              style="-fx-background-color: rgba(255,255,255,0.75); -fx-background-radius: 10; -fx-padding: 10;">
             <children>
                 <Label text="%spajza.hladaj" style="-fx-font-size: 14px; -fx-font-weight: bold;" />
                 <TextField fx:id="poleHladaj" HBox.hgrow="ALWAYS" />
@@ -36,14 +36,14 @@
     </center>
     <bottom>
         <HBox spacing="8.0" BorderPane.alignment="CENTER"
-              styleClass="panel">
+              style="-fx-background-color: rgba(255,255,255,0.75); -fx-background-radius: 10; -fx-padding: 10;">
             <children>
                 <ComboBox fx:id="comboIngrediencia" prefWidth="150.0" />
                 <TextField fx:id="poleMnozstvo" promptText="%spajza.prompt.mnozstvo" />
                 <Button mnemonicParsing="false" onAction="#pridat" text="%spajza.pridat"
-                        styleClass="btn-pridat" />
+                        style="-fx-background-color: #2E7D32; -fx-text-fill: white; -fx-background-radius: 8; -fx-padding: 6 16;" />
                 <Button mnemonicParsing="false" onAction="#zmazat" text="%spajza.zmazat"
-                        styleClass="btn-zmazat" />
+                        style="-fx-background-color: #C62828; -fx-text-fill: white; -fx-background-radius: 8; -fx-padding: 6 16;" />
             </children>
         </HBox>
     </bottom>

@@ -31,6 +31,7 @@ public class IngrediencieController {
 
     @FXML
     void initialize() {
+        tabulkaIngrediencie.getStylesheets().add(getClass().getResource("/sk/upjs/ics/kucharka/css/spajza-okno.css").toExternalForm());
 
         IngredienciaDao ingredienciaDao = Factory.INSTANCE.getIngredienciaDao();
         KategoriaDao kategoriaDao = Factory.INSTANCE.getKategoriaDao();
