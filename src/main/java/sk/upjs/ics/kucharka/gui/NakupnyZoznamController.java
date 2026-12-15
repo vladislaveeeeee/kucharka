@@ -1,19 +1,41 @@
 package sk.upjs.ics.kucharka.gui;
 
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
+import javafx.scene.control.cell.CheckBoxListCell;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
+import javafx.util.StringConverter;
+import sk.upjs.ics.kucharka.Factory;
+import sk.upjs.ics.kucharka.service.NakupnyZoznamService;
+import sk.upjs.ics.kucharka.service.PolozkaNakupu;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
- * Okno 5 – nákupný zoznam vypočítaný z jedálnička (obsah sa "vypočíta z DB" → netriviálne okno).
+ * Okno 5 – nákupný zoznam vypočítaný z jedálnička (obsah sa vypočíta z DB).
  *
- * Plán okna:
- *  - zoznam zoskupený podľa oddelenia: TreeView (oddelenie → položky) alebo ListView s CheckBox-mi
- *  - každá položka: CheckBox "kúpené", názov, množstvo, jednotka
- *  - tlačidlá: "Pridať kúpené do špajze", "Kopírovať ako text" (do schránky – Clipboard)
+ *  - zoznam s CheckBox-om pri každej položke, zoradený podľa oddelenia v obchode
+ *  - "Pridať označené do špajze" – kúpené množstvá sa pripočítajú k zásobám
+ *  - "Kopírovať ako text" – zoznam do schránky
  */
 public class NakupnyZoznamController {
 
     private final long jedalnicekId;
+    private final NakupnyZoznamService nakupnyZoznamService = Factory.INSTANCE.getNakupnyZoznamService();
+
+    /** Pre každú položku: je zaškrtnutá (kúpená)? */
+    private final Map<PolozkaNakupu, BooleanProperty> kupene = new HashMap<>();
+
+    @FXML
+    private ListView<PolozkaNakupu> zoznamList;
 
     public NakupnyZoznamController(long jedalnicekId) {
         this.jedalnicekId = jedalnicekId;
@@ -21,16 +43,62 @@ public class NakupnyZoznamController {
 
     @FXML
     void initialize() {
-        // TODO: nakupnyZoznamService.vytvorZoznam(jedalnicekId) → zobraziť
+        zoznamList.setPlaceholder(new Label(Okna.text("nakup.prazdny")));
+        // každý riadok = CheckBox + text položky
+        zoznamList.setCellFactory(CheckBoxListCell.forListView(kupene::get, new StringConverter<>() {
+            @Override
+            public String toString(PolozkaNakupu p) {
+                return popis(p);
+            }
+
+            @Override
+            public PolozkaNakupu fromString(String text) {
+                return null;
+            }
+        }));
+        obnov();
+    }
+
+    private void obnov() {
+        List<PolozkaNakupu> zoznam = nakupnyZoznamService.vytvorZoznam(jedalnicekId);
+        kupene.clear();
+        for (PolozkaNakupu p : zoznam) {
+            kupene.put(p, new SimpleBooleanProperty(false));
+        }
+        zoznamList.getItems().setAll(zoznam);
+    }
+
+    /** "Mliečne výrobky: Mlieko – 180 ml" */
+    private static String popis(PolozkaNakupu p) {
+        return Okna.text(p.ingrediencia().getOddelenie()) + ": " + p.ingrediencia().getNazov()
+                + " – " + Okna.mnozstvo(p.mnozstvo()) + " " + Okna.text(p.ingrediencia().getJednotka());
     }
 
     @FXML
     void onPridatDoSpajze(ActionEvent event) {
-        // TODO: vyber zaškrtnuté položky → nakupnyZoznamService.pridajKupeneDoSpajze(...) → obnov zoznam
+        List<PolozkaNakupu> oznacene = new ArrayList<>();
+        for (PolozkaNakupu p : zoznamList.getItems()) {
+            if (kupene.get(p).get()) {
+                oznacene.add(p);
+            }
+        }
+        if (oznacene.isEmpty()) {
+            Okna.info("nakup.nicOznacene");
+            return;
+        }
+        nakupnyZoznamService.pridajKupeneDoSpajze(oznacene);
+        obnov();   // kúpené už máme doma → zo zoznamu zmiznú
     }
 
     @FXML
     void onKopirovat(ActionEvent event) {
-        // TODO: poskladať text a vložiť do Clipboard.getSystemClipboard()
+        StringBuilder text = new StringBuilder();
+        for (PolozkaNakupu p : zoznamList.getItems()) {
+            text.append("- ").append(popis(p)).append("\n");
+        }
+        ClipboardContent obsah = new ClipboardContent();
+        obsah.putString(text.toString());
+        Clipboard.getSystemClipboard().setContent(obsah);
+        Okna.info("nakup.skopirovane");
     }
 }
