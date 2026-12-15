@@ -6,6 +6,7 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.*;
+import javafx.stage.Stage;
 import javafx.stage.Window;
 import sk.upjs.ics.kucharka.Factory;
 import sk.upjs.ics.kucharka.dao.EntityUndeletableException;
@@ -21,6 +22,7 @@ import sk.upjs.ics.kucharka.service.ReceptService;
 
 import java.text.MessageFormat;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Okno 1 – zoznam receptov s vyhľadávaním a filtrami (komplexné okno).
@@ -29,7 +31,7 @@ import java.util.List;
  *  - v strede tabuľka receptov
  *  - vpravo detail vybraného receptu (ingrediencie + postup)
  *  - dole: Nový, Upraviť, Zmazať, "Čo uvarím zo špajze?"
- *  - hore: tlačidlá na ostatné okná
+ *  - hore: tlačidlá na ostatné okná a prepínač jazyka SK / EN
  */
 public class HlavneOknoController {
 
@@ -67,9 +69,18 @@ public class HlavneOknoController {
     private Button upravitButton;
     @FXML
     private Button zmazatButton;
+    @FXML
+    private Button slovenskyButton;
+    @FXML
+    private Button anglickyButton;
 
     @FXML
     void initialize() {
+        // tlačidlo práve zvoleného jazyka je vypnuté – je jasné, ktorý jazyk je aktívny
+        boolean slovencina = "sk".equals(Okna.getJazyk().getLanguage());
+        slovenskyButton.setDisable(slovencina);
+        anglickyButton.setDisable(!slovencina);
+
         // stĺpce tabuľky: čo sa má zobraziť v ktorom stĺpci
         nazovColumn.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNazov()));
         kategoriaColumn.setCellValueFactory(c -> new SimpleStringProperty(
@@ -219,6 +230,18 @@ public class HlavneOknoController {
     @FXML
     void onSpajza(ActionEvent event) {
         Okna.otvor("SpajzaOkno.fxml", new SpajzaController(), "spajza.titulok", okno(event), false);
+    }
+
+    // ===== Jazyk =====
+
+    @FXML
+    void onSlovencina(ActionEvent event) {
+        Okna.prepniJazyk((Stage) okno(event), Locale.forLanguageTag("sk"));
+    }
+
+    @FXML
+    void onAnglictina(ActionEvent event) {
+        Okna.prepniJazyk((Stage) okno(event), Locale.ENGLISH);
     }
 
     private static Window okno(ActionEvent event) {
