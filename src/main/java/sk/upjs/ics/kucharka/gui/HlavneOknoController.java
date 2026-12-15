@@ -2,10 +2,12 @@ package sk.upjs.ics.kucharka.gui;
 
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.*;
+import javafx.stage.Stage;
 import javafx.stage.Window;
 import sk.upjs.ics.kucharka.Factory;
 import sk.upjs.ics.kucharka.dao.EntityUndeletableException;
@@ -21,6 +23,7 @@ import sk.upjs.ics.kucharka.service.ReceptService;
 
 import java.text.MessageFormat;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Okno 1 – zoznam receptov s vyhľadávaním a filtrami (komplexné okno).
@@ -39,6 +42,7 @@ public class HlavneOknoController {
     private final IngredienciaDao ingredienciaDao = Factory.INSTANCE.getIngredienciaDao(); // ingrediencie do filtra
     private final ReceptService receptService = Factory.INSTANCE.getReceptService();       // tlačidlo "Čo uvarím?"
 
+    @FXML private ComboBox<String> comboJazyk;
     @FXML
     private TextField nazovFilterField;
     @FXML
@@ -70,6 +74,8 @@ public class HlavneOknoController {
 
     @FXML
     void initialize() {
+        comboJazyk.setItems(FXCollections.observableArrayList("SK", "EN"));
+        comboJazyk.setValue(Locale.getDefault().getLanguage().equalsIgnoreCase("sk") ? "SK" : "EN");
         // stĺpce tabuľky: čo sa má zobraziť v ktorom stĺpci
         nazovColumn.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNazov()));
         kategoriaColumn.setCellValueFactory(c -> new SimpleStringProperty(
@@ -219,6 +225,14 @@ public class HlavneOknoController {
     @FXML
     void onSpajza(ActionEvent event) {
         Okna.otvor("SpajzaOkno.fxml", new SpajzaController(), "spajza.titulok", okno(event), false);
+    }
+    @FXML
+    void onZmenaJazyka(ActionEvent event) {
+        Locale loc = "EN".equals(comboJazyk.getValue()) ? Locale.ENGLISH : new Locale("sk");
+        Okna.setJazyk(loc);
+        // FXML texty sa načítavajú pri štarte okna → hlavné okno znovu načítame v novom jazyku
+        Stage stage = (Stage) comboJazyk.getScene().getWindow();
+        Okna.otvorHlavneOkno(stage, new HlavneOknoController());
     }
 
     private static Window okno(ActionEvent event) {

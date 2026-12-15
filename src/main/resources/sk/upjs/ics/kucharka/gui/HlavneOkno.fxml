@@ -30,6 +30,7 @@
             <Button onAction="#onIngrediencie" text="%hlavne.ingrediencie" />
             <Button onAction="#onJedalnicky" text="%hlavne.jedalnicky" />
             <Button onAction="#onSpajza" text="%hlavne.spajza" />
+            <ComboBox fx:id="comboJazyk" onAction="#onZmenaJazyka" prefWidth="80.0" />
          </items>
       </ToolBar>
    </top>

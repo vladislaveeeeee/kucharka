@@ -42,7 +42,6 @@ public final class Okna {
 
     public static void setJazyk(Locale novyJazyk) {
         jazyk = novyJazyk;
-        // TODO (viacjazyčnosť): znovu načítať otvorené okná, aby sa jazyk zmenil bez reštartu aplikácie.
     }
 
     /** Hlavné okno – použije Stage, ktorý dostaneme od JavaFX v App.start(). */

@@ -14,10 +14,10 @@ import sk.upjs.ics.kucharka.dao.JedalnicekPolozkaDao;
 import sk.upjs.ics.kucharka.entity.Jedalnicek;
 import sk.upjs.ics.kucharka.entity.JedalnicekPolozka;
 import sk.upjs.ics.kucharka.entity.Recept;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import java.time.DayOfWeek;
 import java.time.format.TextStyle;
-import java.util.Locale;
 
 public class JedalnicekController {
 
@@ -33,7 +33,6 @@ public class JedalnicekController {
     @FXML private Spinner<Integer> spinnerPorcie;
 
     private final ObservableList<JedalnicekPolozka> polozky = FXCollections.observableArrayList();
-    private final Locale sk = Locale.forLanguageTag("sk");
 
     @FXML
     void initialize() {
@@ -73,8 +72,15 @@ public class JedalnicekController {
         }
         Jedalnicek j = new Jedalnicek(); // id == null → INSERT
         j.setNazov(nazov);
-        j.setDatumOd(dateDatumOd.getValue());
-        j = Factory.INSTANCE.getJedalnicekDao().save(j);
+        // DB vyžaduje začiatok v pondelok → posunieme vybraný deň na pondelok toho týždňa
+        j.setDatumOd(dateDatumOd.getValue().with(DayOfWeek.MONDAY));
+        try {
+            j = Factory.INSTANCE.getJedalnicekDao().save(j);
+        } catch (DataIntegrityViolationException e) {
+            // UNIQUE na datum_od → tento týždeň už má jedálniček
+            Okna.chyba("chyba.tyzdenObsadeny");
+            return;
+        }
         comboJedalnicek.setItems(FXCollections.observableArrayList(Factory.INSTANCE.getJedalnicekDao().getAll()));
         comboJedalnicek.getSelectionModel().select(j);
         poleNazovJedalnicka.clear();
@@ -132,6 +138,6 @@ public class JedalnicekController {
     }
 
     private String nazovDna(DayOfWeek den) {
-        return den.getDisplayName(TextStyle.FULL, sk); // pondelok, utorok, ...
+        return den.getDisplayName(TextStyle.FULL, Okna.texty().getLocale()); // Monday, Tuesday, ... / pondelok, utorok, ...
     }
 }
