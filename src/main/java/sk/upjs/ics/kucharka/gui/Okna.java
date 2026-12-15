@@ -12,6 +12,7 @@ import javafx.util.StringConverter;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -40,9 +41,24 @@ public final class Okna {
         return ResourceBundle.getBundle(BUNDLE, jazyk);
     }
 
-    public static void setJazyk(Locale novyJazyk) {
+    /** Aktuálne zvolený jazyk (napr. kvôli zvýrazneniu tlačidla SK / EN). */
+    public static Locale getJazyk() {
+        return jazyk;
+    }
+
+    /**
+     * Prepne jazyk bez reštartu aplikácie.
+     * Texty sa do okna dopĺňajú pri načítaní FXML, preto ostatné okná zavrieme
+     * a hlavné okno načítame znova s novým jazykom.
+     */
+    public static void prepniJazyk(Stage hlavneOkno, Locale novyJazyk) {
         jazyk = novyJazyk;
-        // TODO (viacjazyčnosť): znovu načítať otvorené okná, aby sa jazyk zmenil bez reštartu aplikácie.
+        for (Window okno : new ArrayList<>(Window.getWindows())) {   // kópia – pri zatváraní sa zoznam mení
+            if (okno != hlavneOkno && okno instanceof Stage stage) {
+                stage.close();
+            }
+        }
+        otvorHlavneOkno(hlavneOkno, new HlavneOknoController());
     }
 
     /** Hlavné okno – použije Stage, ktorý dostaneme od JavaFX v App.start(). */
