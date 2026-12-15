@@ -39,7 +39,7 @@
             <Label text="%filter.titulok" />
             <TextField fx:id="nazovFilterField" maxWidth="1.7976931348623157E308" promptText="%filter.nazov" />
             <ComboBox fx:id="kategoriaComboBox" maxWidth="1.7976931348623157E308" prefWidth="150.0" promptText="%filter.kategoria" />
-            <Label text="%filter.maxCas" />
+            <Label text="%filter.maxCas" wrapText="true" />
             <Spinner fx:id="maxCasSpinner" />
             <ComboBox fx:id="ingredienciaComboBox" maxWidth="1.7976931348623157E308" prefWidth="150.0" promptText="%filter.ingrediencia" />
             <Button mnemonicParsing="false" onAction="#onZrusitFiltre" prefHeight="26.0" prefWidth="139.0" text="%filter.zrusit" />
