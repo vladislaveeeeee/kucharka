@@ -3,12 +3,17 @@ package sk.upjs.ics.kucharka.gui;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
+import javafx.util.StringConverter;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.ResourceBundle;
 
 /**
@@ -69,6 +74,84 @@ public final class Okna {
             stage.show();
         }
         return stage;
+    }
+
+    // ===== Pomocné metódy pre všetky okná =====
+
+    /** Text z messages*.properties podľa kľúča. */
+    public static String text(String kluc) {
+        return texty().getString(kluc);
+    }
+
+    /** Preložený názov hodnoty enumu, napr. Jednotka.G → kľúč "jednotka.G" → "g". */
+    public static String text(Enum<?> hodnota) {
+        if (hodnota == null) {
+            return "";
+        }
+        return text(hodnota.getClass().getSimpleName().toLowerCase() + "." + hodnota.name());
+    }
+
+    /** Prevodník pre ComboBox s enumom, aby sa zobrazoval preložený názov namiesto MLIECNE, G... */
+    public static <T extends Enum<T>> StringConverter<T> enumConverter() {
+        return new StringConverter<>() {
+            @Override
+            public String toString(T hodnota) {
+                return text(hodnota);
+            }
+
+            @Override
+            public T fromString(String text) {
+                return null;   // ComboBox nie je editovateľný, netreba
+            }
+        };
+    }
+
+    /** Prečíta kladné číslo z textu (desatinná čiarka aj bodka). Vráti null, ak to nie je kladné číslo. */
+    public static Double kladneCislo(String text) {
+        if (text == null) {
+            return null;
+        }
+        try {
+            double cislo = Double.parseDouble(text.trim().replace(',', '.'));
+            return cislo > 0 ? cislo : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    /** Množstvo na zobrazenie: 1000.0 → "1000", 0.25 → "0.25", 33.333 → "33.33". */
+    public static String mnozstvo(double mnozstvo) {
+        return BigDecimal.valueOf(Math.round(mnozstvo * 100) / 100.0).stripTrailingZeros().toPlainString();
+    }
+
+    /** Chybové okno s textom z properties. */
+    public static void chyba(String kluc) {
+        chybaText(text(kluc));
+    }
+
+    /** Chybové okno s hotovým textom (napr. správa z výnimky). */
+    public static void chybaText(String sprava) {
+        Alert alert = new Alert(Alert.AlertType.ERROR, sprava, ButtonType.OK);
+        alert.setHeaderText(null);
+        alert.setTitle(text("spolocne.chyba"));
+        alert.showAndWait();
+    }
+
+    /** Informačné okno s textom z properties. */
+    public static void info(String kluc) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION, text(kluc), ButtonType.OK);
+        alert.setHeaderText(null);
+        alert.setTitle(text("spolocne.info"));
+        alert.showAndWait();
+    }
+
+    /** Otázka Áno/Nie. Vráti true, ak používateľ potvrdil. */
+    public static boolean potvrd(String otazka) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, otazka, ButtonType.OK, ButtonType.CANCEL);
+        alert.setHeaderText(null);
+        alert.setTitle(text("spolocne.potvrdenie"));
+        Optional<ButtonType> odpoved = alert.showAndWait();
+        return odpoved.isPresent() && odpoved.get() == ButtonType.OK;
     }
 
     private static Parent nacitaj(String fxml, Object controller) {
