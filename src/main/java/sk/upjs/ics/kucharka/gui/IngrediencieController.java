@@ -38,10 +38,14 @@ public class IngrediencieController {
 
         ingrediencie.setAll(ingredienciaDao.getAll());
         stlpecNazov.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNazov()));
-        stlpecJednotka.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getJednotka().name()));
-        stlpecOddelenie.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getOddelenie().name()));
+        stlpecJednotka.setCellValueFactory(c -> new SimpleStringProperty(Okna.text(c.getValue().getJednotka())));
+        stlpecOddelenie.setCellValueFactory(c -> new SimpleStringProperty(Okna.text(c.getValue().getOddelenie())));
         tabulkaIngrediencie.setItems(ingrediencie);
 
+        comboJednotka.setItems(FXCollections.observableArrayList(Jednotka.values()));
+        comboJednotka.setConverter(Okna.enumConverter());
+        comboOddelenie.setItems(FXCollections.observableArrayList(Oddelenie.values()));
+        comboOddelenie.setConverter(Okna.enumConverter());
         // kliknutie na riadok naplní formulár → režim "upraviť"
         tabulkaIngrediencie.getSelectionModel().selectedItemProperty().addListener((obs, stary, novy) -> {
             if (novy != null) {

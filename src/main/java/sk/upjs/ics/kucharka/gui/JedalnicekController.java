@@ -14,10 +14,14 @@ import sk.upjs.ics.kucharka.dao.JedalnicekPolozkaDao;
 import sk.upjs.ics.kucharka.entity.Jedalnicek;
 import sk.upjs.ics.kucharka.entity.JedalnicekPolozka;
 import sk.upjs.ics.kucharka.entity.Recept;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.HashSet;
+import java.util.Set;
 import java.time.format.TextStyle;
-import java.util.Locale;
 
 public class JedalnicekController {
 
@@ -33,7 +37,6 @@ public class JedalnicekController {
     @FXML private Spinner<Integer> spinnerPorcie;
 
     private final ObservableList<JedalnicekPolozka> polozky = FXCollections.observableArrayList();
-    private final Locale sk = Locale.forLanguageTag("sk");
 
     @FXML
     void initialize() {
@@ -43,11 +46,16 @@ public class JedalnicekController {
 
         // hlavičky jedálničkov do comboboxu (toString → názov)
         comboJedalnicek.setItems(FXCollections.observableArrayList(jedalnicekDao.getAll()));
+        // pri názve ukážeme aj dátumy týždňa, napr. "Prvý týždeň (14. 12. – 20. 12. 2026)"
+        comboJedalnicek.setConverter(new StringConverter<>() {
+            @Override public String toString(Jedalnicek j) { return j == null ? "" : popisTyzdna(j); }
+            @Override public Jedalnicek fromString(String s) { return null; }
+        });
         // výber jedálnička → načítaj jeho položky
         comboJedalnicek.getSelectionModel().selectedItemProperty().addListener((obs, stary, novy) -> nacitajPolozky());
 
         // stĺpce tabuľky
-        stlpecDen.setCellValueFactory(c -> new SimpleStringProperty(nazovDna(c.getValue().getDen())));
+        stlpecDen.setCellValueFactory(c -> new SimpleStringProperty(denSDatumom(c.getValue().getDen())));
         stlpecRecept.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getRecept().getNazov()));
         stlpecPorcie.setCellValueFactory(c -> new SimpleIntegerProperty(c.getValue().getPocetPorcii()).asObject());
         tabulkaPolozky.setItems(polozky);
@@ -55,13 +63,31 @@ public class JedalnicekController {
         // combo dňa: slovenské názvy cez getDisplayName
         comboDen.setItems(FXCollections.observableArrayList(DayOfWeek.values()));
         comboDen.setConverter(new StringConverter<>() {
-            @Override public String toString(DayOfWeek d) { return d == null ? "" : nazovDna(d); }
+            @Override public String toString(DayOfWeek d) { return d == null ? "" : denSDatumom(d); }
             @Override public DayOfWeek fromString(String s) { return null; }
         });
         // recepty (toString → názov)
         comboRecept.setItems(FXCollections.observableArrayList(Factory.INSTANCE.getReceptDao().getAll()));
         // spinner porcií: 1–100, default 4
         spinnerPorcie.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 100, 4));
+
+        // kalendár: týždne, ktoré už majú jedálniček, sú sivé (nedajú sa vybrať)
+        dateDatumOd.setDayCellFactory(picker -> new DateCell() {
+            @Override
+            public void updateItem(LocalDate datum, boolean empty) {
+                super.updateItem(datum, empty);
+                setDisable(empty || obsadenePondelky().contains(datum.with(DayOfWeek.MONDAY)));
+            }
+        });
+        dateDatumOd.setValue(prvyVolnyPondelok());
+
+        // po otvorení okna rovno vyberieme jedálniček na tento týždeň (ak existuje)
+        LocalDate tentoPondelok = LocalDate.now().with(DayOfWeek.MONDAY);
+        for (Jedalnicek j : comboJedalnicek.getItems()) {
+            if (tentoPondelok.equals(j.getDatumOd())) {
+                comboJedalnicek.getSelectionModel().select(j);
+            }
+        }
     }
 
     @FXML
@@ -73,12 +99,19 @@ public class JedalnicekController {
         }
         Jedalnicek j = new Jedalnicek(); // id == null → INSERT
         j.setNazov(nazov);
-        j.setDatumOd(dateDatumOd.getValue());
-        j = Factory.INSTANCE.getJedalnicekDao().save(j);
+        // DB vyžaduje začiatok v pondelok → posunieme vybraný deň na pondelok toho týždňa
+        j.setDatumOd(dateDatumOd.getValue().with(DayOfWeek.MONDAY));
+        try {
+            j = Factory.INSTANCE.getJedalnicekDao().save(j);
+        } catch (DataIntegrityViolationException e) {
+            // UNIQUE na datum_od → tento týždeň už má jedálniček
+            Okna.chyba("chyba.tyzdenObsadeny");
+            return;
+        }
         comboJedalnicek.setItems(FXCollections.observableArrayList(Factory.INSTANCE.getJedalnicekDao().getAll()));
         comboJedalnicek.getSelectionModel().select(j);
         poleNazovJedalnicka.clear();
-        dateDatumOd.setValue(null);
+        dateDatumOd.setValue(prvyVolnyPondelok());
     }
 
     @FXML
@@ -88,6 +121,7 @@ public class JedalnicekController {
         Factory.INSTANCE.getJedalnicekDao().delete(vybrany.getId()); // položky sa zmažú CASCADE
         comboJedalnicek.setItems(FXCollections.observableArrayList(Factory.INSTANCE.getJedalnicekDao().getAll()));
         polozky.clear();
+        dateDatumOd.setValue(prvyVolnyPondelok());
     }
 
     @FXML
@@ -127,11 +161,53 @@ public class JedalnicekController {
 
     private void nacitajPolozky() {
         Jedalnicek vybrany = comboJedalnicek.getValue();
+        // znova nastavíme dni, aby sa v ComboBoxe prepočítali dátumy pre vybraný týždeň
+        comboDen.setItems(FXCollections.observableArrayList(DayOfWeek.values()));
         if (vybrany == null) { polozky.clear(); return; }
         polozky.setAll(Factory.INSTANCE.getJedalnicekPolozkaDao().getByJedalnicekId(vybrany.getId()));
     }
 
+    // ===== dátumy týždňa =====
+
+    private static final DateTimeFormatter DEN_MESIAC = DateTimeFormatter.ofPattern("d. M.");
+    private static final DateTimeFormatter DEN_MESIAC_ROK = DateTimeFormatter.ofPattern("d. M. yyyy");
+
+    /** "Prvý týždeň (14. 12. – 20. 12. 2026)" */
+    private String popisTyzdna(Jedalnicek j) {
+        LocalDate od = j.getDatumOd();
+        return j.getNazov() + " (" + od.format(DEN_MESIAC) + " – " + od.plusDays(6).format(DEN_MESIAC_ROK) + ")";
+    }
+
+    /** "pondelok 14. 12." – dátum sa počíta z pondelka vybraného jedálnička */
+    private String denSDatumom(DayOfWeek den) {
+        Jedalnicek vybrany = comboJedalnicek.getValue();
+        if (vybrany == null) {
+            return nazovDna(den);
+        }
+        LocalDate datum = vybrany.getDatumOd().plusDays(den.getValue() - 1);   // pondelok + 0..6 dní
+        return nazovDna(den) + " " + datum.format(DEN_MESIAC);
+    }
+
+    /** Pondelky týždňov, ktoré už majú jedálniček. */
+    private Set<LocalDate> obsadenePondelky() {
+        Set<LocalDate> obsadene = new HashSet<>();
+        for (Jedalnicek j : comboJedalnicek.getItems()) {
+            obsadene.add(j.getDatumOd());
+        }
+        return obsadene;
+    }
+
+    /** Najbližší pondelok (od tohto týždňa), na ktorý ešte nie je jedálniček. */
+    private LocalDate prvyVolnyPondelok() {
+        Set<LocalDate> obsadene = obsadenePondelky();
+        LocalDate pondelok = LocalDate.now().with(DayOfWeek.MONDAY);
+        while (obsadene.contains(pondelok)) {
+            pondelok = pondelok.plusWeeks(1);
+        }
+        return pondelok;
+    }
+
     private String nazovDna(DayOfWeek den) {
-        return den.getDisplayName(TextStyle.FULL, sk); // pondelok, utorok, ...
+        return den.getDisplayName(TextStyle.FULL, Okna.texty().getLocale()); // Monday, Tuesday, ... / pondelok, utorok, ...
     }
 }

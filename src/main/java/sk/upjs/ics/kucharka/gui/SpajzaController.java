@@ -53,7 +53,7 @@ public class SpajzaController {
         stlpecMnozstvo.setCellValueFactory(c ->
                 new SimpleDoubleProperty(c.getValue().getMnozstvo()).asObject());
         stlpecJednotka.setCellValueFactory(c ->
-                new SimpleStringProperty(c.getValue().getIngrediencia().getJednotka().name()));
+                new SimpleStringProperty(Okna.text(c.getValue().getIngrediencia().getJednotka())));
 
         // vyhľadávanie: FilteredList automaticky filtruje podľa textu v poleHladaj
         FilteredList<Zasoba> filtrovane = new FilteredList<>(zasoby, z -> true);
