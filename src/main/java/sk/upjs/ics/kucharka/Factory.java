@@ -23,9 +23,12 @@ import sk.upjs.ics.kucharka.service.ReceptService;
  *
  * Každý objekt sa vytvorí až pri prvom použití (lazy) a potom sa už iba vracia ten istý.
  */
+// enum s jedinou hodnotou INSTANCE zaručí,
+// že Factory existuje v celej aplikácii iba raz (návrhový vzor Singleton).
+// Všade ju voláme cez Factory.INSTANCE, napr. Factory.INSTANCE.getReceptDao().
 public enum Factory {
 
-    INSTANCE;
+    INSTANCE;   // jediná inštancia Factory
 
     private JdbcTemplate jdbcTemplate;
 

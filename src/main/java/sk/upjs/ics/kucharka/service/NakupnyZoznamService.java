@@ -106,6 +106,8 @@ public class NakupnyZoznamService {
      */
     public void pridajKupeneDoSpajze(List<PolozkaNakupu> kupene) {
         for (PolozkaNakupu polozka : kupene) {
+            // Optional = "krabička", v ktorej hodnota môže byť, ale nemusí:
+            // ak ingrediencia v špajzi nie je, DAO vráti prázdny Optional (namiesto null)
             Optional<Zasoba> doma = zasobaDao.getByIngredienciaId(polozka.ingrediencia().getId());
             double uzMam = doma.isPresent() ? doma.get().getMnozstvo() : 0;
 
