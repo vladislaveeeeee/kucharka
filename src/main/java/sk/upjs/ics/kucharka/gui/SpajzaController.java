@@ -42,10 +42,10 @@ public class SpajzaController {
     @FXML
     void initialize() {
         tabulka.getStylesheets().add(getClass().getResource("/sk/upjs/ics/kucharka/css/spajza-okno.css").toExternalForm());
-        ZasobaDao zasobaDao = Factory.INSTANCE.getZasobaDao();
+        ZasobaDao zasobaDao = Factory.INSTANCE.getZasobaDao();   // DAO z Factory
 
         // načítaj špajzu z databázy
-        zasoby.setAll(zasobaDao.getAll());
+        zasoby.setAll(zasobaDao.getAll());   // DAO: všetky zásoby do tabuľky
 
         // každému stĺpcu povedz, ktorú hodnotu z riadku Zasoba zobraziť
         stlpecIngrediencia.setCellValueFactory(c ->
@@ -89,10 +89,10 @@ public class SpajzaController {
         z.setMnozstvo(mnozstvo);
 
         // save() je upsert: ak ingredienciu už máme, aktualizuje množstvo, inak pridá novú
-        Factory.INSTANCE.getZasobaDao().save(z);
+        Factory.INSTANCE.getZasobaDao().save(z);   // DAO: pridať alebo zmeniť zásobu (upsert)
 
         // znovu načítaj tabuľku z DB, aby sa zobrazila zmena
-        zasoby.setAll(Factory.INSTANCE.getZasobaDao().getAll());
+        zasoby.setAll(Factory.INSTANCE.getZasobaDao().getAll());   // DAO: znova načítať tabuľku
         poleMnozstvo.clear();
     }
 
@@ -103,7 +103,7 @@ public class SpajzaController {
             return; // nie je vybraný žiadny riadok
         }
 
-        Factory.INSTANCE.getZasobaDao().delete(vybrata.getIngrediencia().getId());
+        Factory.INSTANCE.getZasobaDao().delete(vybrata.getIngrediencia().getId());   // DAO: odobrať zo špajze
         zasoby.remove(vybrata);
     }
 }

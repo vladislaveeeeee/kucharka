@@ -29,7 +29,7 @@ public class ReceptEditController {
     /** null = vytvárame nový recept */
     private final Recept recept;
 
-    private final ReceptDao receptDao = Factory.INSTANCE.getReceptDao();
+    private final ReceptDao receptDao = Factory.INSTANCE.getReceptDao();   // DAO z Factory – na uloženie receptu
 
     /** Ingrediencie, ktoré sú práve v tabuľke (uložia sa až po kliknutí na Uložiť). */
     private final ObservableList<ReceptIngrediencia> ingrediencie = FXCollections.observableArrayList();
@@ -63,8 +63,8 @@ public class ReceptEditController {
 
     @FXML
     void initialize() {
-        kategoriaComboBox.getItems().setAll(Factory.INSTANCE.getKategoriaDao().getAll());
-        novaIngredienciaComboBox.getItems().setAll(Factory.INSTANCE.getIngredienciaDao().getAll());
+        kategoriaComboBox.getItems().setAll(Factory.INSTANCE.getKategoriaDao().getAll());   // DAO: kategórie do ComboBoxu
+        novaIngredienciaComboBox.getItems().setAll(Factory.INSTANCE.getIngredienciaDao().getAll());   // DAO: ingrediencie do ComboBoxu
 
         casSpinner.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 600, 30, 5));
         porcieSpinner.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 50, 4));
@@ -149,7 +149,7 @@ public class ReceptEditController {
         r.setPostup(postupArea.getText());
         r.setIngrediencie(new ArrayList<>(ingrediencie));
 
-        receptDao.save(r);
+        receptDao.save(r);   // DAO: INSERT alebo UPDATE receptu aj s ingredienciami
         zavriet(event);
     }
 

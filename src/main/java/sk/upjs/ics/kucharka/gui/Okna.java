@@ -58,7 +58,16 @@ public final class Okna {
                 stage.close();
             }
         }
+        // zapamätáme si veľkosť okna – nová scéna by ho inak zmenšila na pôvodnú veľkosť
+        double sirka = hlavneOkno.getWidth();
+        double vyska = hlavneOkno.getHeight();
+        boolean maximalizovane = hlavneOkno.isMaximized();
+
         otvorHlavneOkno(hlavneOkno, new HlavneOknoController());
+
+        hlavneOkno.setWidth(sirka);
+        hlavneOkno.setHeight(vyska);
+        hlavneOkno.setMaximized(maximalizovane);
     }
 
     /** Hlavné okno – použije Stage, ktorý dostaneme od JavaFX v App.start(). */

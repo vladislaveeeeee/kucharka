@@ -59,6 +59,7 @@ class NakupnyZoznamServiceTest {
 
     // ---------- testy ----------
 
+    // Prázdny jedálniček → nič netreba kúpiť, zoznam je prázdny.
     @Test
     void vypocitaj_prazdnyJedalnicek_prazdnyZoznam() {
         List<PolozkaNakupu> zoznam = NakupnyZoznamService.vypocitaj(List.of(), List.of());
@@ -66,6 +67,7 @@ class NakupnyZoznamServiceTest {
         assertTrue(zoznam.isEmpty());
     }
 
+    // Tá istá ingrediencia v dvoch receptoch sa v zozname objaví raz a množstvá sa sčítajú.
     @Test
     void vypocitaj_rovnakaIngredienciaVDvochReceptoch_mnozstvaSaScitaju() {
         Recept kasa = recept(2, ri(mlieko, 200));
@@ -80,6 +82,7 @@ class NakupnyZoznamServiceTest {
         assertEquals(500, mliekoVZozname.mnozstvo(), 0.001);   // 200 + 300
     }
 
+    // Iný počet porcií ako v recepte → množstvo sa prepočíta (2 porcie z receptu na 4 = polovica).
     @Test
     void vypocitaj_inyPocetPorcii_mnozstvoSaPrepocita() {
         // recept na 4 porcie s 200 ml mlieka, v jedálničku 2 porcie → 100 ml
@@ -90,6 +93,7 @@ class NakupnyZoznamServiceTest {
         assertEquals(100, zoznam.get(0).mnozstvo(), 0.001);
     }
 
+    // Časť ingrediencie mám doma → od potrebného množstva sa odpočíta to, čo je v špajzi.
     @Test
     void vypocitaj_castZasobDoma_odpocitaSa() {
         // príklad z dokumentácie: pondelok 2 porcie + streda 4 porcie = 100 + 200 = 300 ml, doma 120 → kúpiť 180
@@ -103,6 +107,7 @@ class NakupnyZoznamServiceTest {
         assertEquals(180, zoznam.get(0).mnozstvo(), 0.001);
     }
 
+    // Doma mám dosť → ingrediencia sa v nákupnom zozname vôbec neobjaví.
     @Test
     void vypocitaj_zasobyStacia_ingredienciaNieJeVZozname() {
         Recept kasa = recept(2, ri(mlieko, 200), ri(muka, 50));
@@ -115,6 +120,7 @@ class NakupnyZoznamServiceTest {
         assertEquals("Múka", zoznam.get(0).ingrediencia().getNazov());
     }
 
+    // Zoznam je zoradený podľa oddelení v obchode (poradie v enume Oddelenie).
     @Test
     void vypocitaj_vysledokJeZoradenyPodlaOddelenia() {
         // poradie v enume Oddelenie: ZELENINA_OVOCIE, ..., MLIECNE, ..., TRVANLIVE

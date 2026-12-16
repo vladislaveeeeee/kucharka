@@ -29,7 +29,7 @@ import java.util.Map;
 public class NakupnyZoznamController {
 
     private final long jedalnicekId;
-    private final NakupnyZoznamService nakupnyZoznamService = Factory.INSTANCE.getNakupnyZoznamService();
+    private final NakupnyZoznamService nakupnyZoznamService = Factory.INSTANCE.getNakupnyZoznamService();   // servis z Factory (počíta zoznam, sám volá DAO)
 
     /** Pre každú položku: je zaškrtnutá (kúpená)? */
     private final Map<PolozkaNakupu, BooleanProperty> kupene = new HashMap<>();
@@ -60,7 +60,7 @@ public class NakupnyZoznamController {
     }
 
     private void obnov() {
-        List<PolozkaNakupu> zoznam = nakupnyZoznamService.vytvorZoznam(jedalnicekId);
+        List<PolozkaNakupu> zoznam = nakupnyZoznamService.vytvorZoznam(jedalnicekId);   // servis: vypočíta nákupný zoznam
         kupene.clear();
         for (PolozkaNakupu p : zoznam) {
             kupene.put(p, new SimpleBooleanProperty(false));
@@ -86,7 +86,7 @@ public class NakupnyZoznamController {
             Okna.info("nakup.nicOznacene");
             return;
         }
-        nakupnyZoznamService.pridajKupeneDoSpajze(oznacene);
+        nakupnyZoznamService.pridajKupeneDoSpajze(oznacene);   // servis: kúpené pripočíta do špajze
         obnov();   // kúpené už máme doma → zo zoznamu zmiznú
     }
 

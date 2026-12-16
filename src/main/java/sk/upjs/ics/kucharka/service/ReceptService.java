@@ -73,7 +73,8 @@ public class ReceptService {
     /**
      * Prepočíta množstvá ingrediencií na iný počet porcií.
      * Vráti NOVÝ objekt Recept – pôvodný sa nemení (inak by sa zmenil aj v zozname v GUI).
-     * Používa sa v okne receptu ("Zobraziť pre [ 6 ] porcií").
+     * Metóda je pripravená a otestovaná, v GUI ju zatiaľ nepoužívame.
+     * Dala by sa použiť v okne receptu na zobrazenie receptu pre iný počet porcií.
      */
     public static Recept prepocitajNaPorcie(Recept recept, int novyPocetPorcii) {
         if (novyPocetPorcii <= 0) {

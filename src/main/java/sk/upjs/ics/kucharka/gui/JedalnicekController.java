@@ -42,10 +42,10 @@ public class JedalnicekController {
     void initialize() {
         tabulkaPolozky.getStylesheets().add(getClass().getResource("/sk/upjs/ics/kucharka/css/spajza-okno.css").toExternalForm());
 
-        JedalnicekDao jedalnicekDao = Factory.INSTANCE.getJedalnicekDao();
+        JedalnicekDao jedalnicekDao = Factory.INSTANCE.getJedalnicekDao();   // DAO z Factory
 
         // hlavičky jedálničkov do comboboxu (toString → názov)
-        comboJedalnicek.setItems(FXCollections.observableArrayList(jedalnicekDao.getAll()));
+        comboJedalnicek.setItems(FXCollections.observableArrayList(jedalnicekDao.getAll()));   // DAO: všetky jedálničky do ComboBoxu
         // pri názve ukážeme aj dátumy týždňa, napr. "Prvý týždeň (14. 12. – 20. 12. 2026)"
         comboJedalnicek.setConverter(new StringConverter<>() {
             @Override public String toString(Jedalnicek j) { return j == null ? "" : popisTyzdna(j); }
@@ -67,7 +67,7 @@ public class JedalnicekController {
             @Override public DayOfWeek fromString(String s) { return null; }
         });
         // recepty (toString → názov)
-        comboRecept.setItems(FXCollections.observableArrayList(Factory.INSTANCE.getReceptDao().getAll()));
+        comboRecept.setItems(FXCollections.observableArrayList(Factory.INSTANCE.getReceptDao().getAll()));   // DAO: recepty do ComboBoxu
         // spinner porcií: 1–100, default 4
         spinnerPorcie.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 100, 4));
 
@@ -102,7 +102,7 @@ public class JedalnicekController {
         // DB vyžaduje začiatok v pondelok → posunieme vybraný deň na pondelok toho týždňa
         j.setDatumOd(dateDatumOd.getValue().with(DayOfWeek.MONDAY));
         try {
-            j = Factory.INSTANCE.getJedalnicekDao().save(j);
+            j = Factory.INSTANCE.getJedalnicekDao().save(j);   // DAO: nový jedálniček (INSERT)
         } catch (DataIntegrityViolationException e) {
             // UNIQUE na datum_od → tento týždeň už má jedálniček
             Okna.chyba("chyba.tyzdenObsadeny");
@@ -136,7 +136,7 @@ public class JedalnicekController {
         p.setDen(comboDen.getValue());
         p.setRecept(comboRecept.getValue());
         p.setPocetPorcii(spinnerPorcie.getValue());
-        Factory.INSTANCE.getJedalnicekPolozkaDao().save(p);
+        Factory.INSTANCE.getJedalnicekPolozkaDao().save(p);   // DAO: nová položka (jedlo v daný deň)
         nacitajPolozky();
     }
 
@@ -144,7 +144,7 @@ public class JedalnicekController {
     void zmazatPolozku() {
         JedalnicekPolozka vybrana = tabulkaPolozky.getSelectionModel().getSelectedItem();
         if (vybrana == null) return;
-        Factory.INSTANCE.getJedalnicekPolozkaDao().delete(vybrana.getId());
+        Factory.INSTANCE.getJedalnicekPolozkaDao().delete(vybrana.getId());   // DAO: zmazanie položky
         polozky.remove(vybrana);
     }
 
@@ -164,7 +164,7 @@ public class JedalnicekController {
         // znova nastavíme dni, aby sa v ComboBoxe prepočítali dátumy pre vybraný týždeň
         comboDen.setItems(FXCollections.observableArrayList(DayOfWeek.values()));
         if (vybrany == null) { polozky.clear(); return; }
-        polozky.setAll(Factory.INSTANCE.getJedalnicekPolozkaDao().getByJedalnicekId(vybrany.getId()));
+        polozky.setAll(Factory.INSTANCE.getJedalnicekPolozkaDao().getByJedalnicekId(vybrany.getId()));   // DAO: položky vybraného týždňa
     }
 
     // ===== dátumy týždňa =====

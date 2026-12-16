@@ -126,8 +126,8 @@ public class HlavneOknoController {
      * Volá sa pri otvorení okna a po zatvorení okna Ingrediencie (mohli pribudnúť nové).
      */
     private void naplnComboBoxy() {
-        kategoriaComboBox.getItems().setAll(kategoriaDao.getAll());
-        ingredienciaComboBox.getItems().setAll(ingredienciaDao.getAll());
+        kategoriaComboBox.getItems().setAll(kategoriaDao.getAll());   // DAO: všetky kategórie do filtra
+        ingredienciaComboBox.getItems().setAll(ingredienciaDao.getAll());   // DAO: všetky ingrediencie do filtra
     }
 
     /** Poskladá ReceptFilter z ovládacích prvkov a načíta recepty cez ReceptDao.findByFilter. */
@@ -141,7 +141,7 @@ public class HlavneOknoController {
                 kategoria == null ? null : kategoria.getId(),
                 maxCas == null || maxCas == 0 ? null : maxCas,
                 ingrediencia == null ? null : ingrediencia.getId());
-        receptyTableView.getItems().setAll(receptDao.findByFilter(filter));
+        receptyTableView.getItems().setAll(receptDao.findByFilter(filter));   // DAO: recepty podľa filtra (SQL WHERE)
     }
 
     /** Detail vybraného receptu vpravo. Celý recept (s ingredienciami) načítame cez getById. */
@@ -152,7 +152,7 @@ public class HlavneOknoController {
             detailPostupTextArea.clear();
             return;
         }
-        Recept cely = receptDao.getById(vybrany.getId());
+        Recept cely = receptDao.getById(vybrany.getId());   // DAO: celý recept aj s ingredienciami
         detailNazovLabel.setText(cely.getNazov());
         detailIngrediencieListView.getItems().setAll(cely.getIngrediencie());
         detailPostupTextArea.setText(cely.getPostup() == null ? "" : cely.getPostup());
@@ -171,7 +171,7 @@ public class HlavneOknoController {
             return;
         }
         // na úpravu potrebujeme recept aj s ingredienciami
-        Recept cely = receptDao.getById(vybrany.getId());
+        Recept cely = receptDao.getById(vybrany.getId());   // DAO: celý recept aj s ingredienciami
         Okna.otvor("ReceptEditOkno.fxml", new ReceptEditController(cely), "recept.titulok", okno(event), true);
         obnovRecepty();
     }
@@ -187,7 +187,7 @@ public class HlavneOknoController {
             return;
         }
         try {
-            receptDao.delete(vybrany.getId());
+            receptDao.delete(vybrany.getId());   // DAO: zmazanie receptu
         } catch (EntityUndeletableException e) {
             // recept je v nejakom jedálničku
             Okna.chyba("chyba.receptVJedalnicku");
@@ -197,7 +197,7 @@ public class HlavneOknoController {
 
     @FXML
     void onCoUvarim(ActionEvent event) {
-        List<Recept> recepty = receptService.coMozemUvarit();
+        List<Recept> recepty = receptService.coMozemUvarit();   // servis: recepty, ktoré uvarím zo špajze
         receptyTableView.getItems().setAll(recepty);
         if (recepty.isEmpty()) {
             Okna.info("hlavne.coUvarimNic");

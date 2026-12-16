@@ -33,10 +33,10 @@ public class IngrediencieController {
     void initialize() {
         tabulkaIngrediencie.getStylesheets().add(getClass().getResource("/sk/upjs/ics/kucharka/css/spajza-okno.css").toExternalForm());
 
-        IngredienciaDao ingredienciaDao = Factory.INSTANCE.getIngredienciaDao();
-        KategoriaDao kategoriaDao = Factory.INSTANCE.getKategoriaDao();
+        IngredienciaDao ingredienciaDao = Factory.INSTANCE.getIngredienciaDao();   // DAO z Factory
+        KategoriaDao kategoriaDao = Factory.INSTANCE.getKategoriaDao();   // DAO z Factory
 
-        ingrediencie.setAll(ingredienciaDao.getAll());
+        ingrediencie.setAll(ingredienciaDao.getAll());   // DAO: všetky ingrediencie do tabuľky
         stlpecNazov.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNazov()));
         stlpecJednotka.setCellValueFactory(c -> new SimpleStringProperty(Okna.text(c.getValue().getJednotka())));
         stlpecOddelenie.setCellValueFactory(c -> new SimpleStringProperty(Okna.text(c.getValue().getOddelenie())));
@@ -58,7 +58,7 @@ public class IngrediencieController {
         comboJednotka.setItems(FXCollections.observableArrayList(Jednotka.values()));
         comboOddelenie.setItems(FXCollections.observableArrayList(Oddelenie.values()));
 
-        kategorie.setAll(kategoriaDao.getAll());
+        kategorie.setAll(kategoriaDao.getAll());   // DAO: všetky kategórie do zoznamu
         zoznamKategorii.setItems(kategorie);
 
         zoznamKategorii.getSelectionModel().selectedItemProperty().addListener((obs, stary, novy) -> {
@@ -70,7 +70,7 @@ public class IngrediencieController {
     void pridatIngredienciu() {
         Ingrediencia i = new Ingrediencia(); // id == null → INSERT
         if (!vyplnFormular(i)) return;
-        Factory.INSTANCE.getIngredienciaDao().save(i);
+        Factory.INSTANCE.getIngredienciaDao().save(i);   // DAO: nová ingrediencia (INSERT)
         nacitajIngrediencie();
         vycierFormular();
     }
@@ -89,7 +89,7 @@ public class IngrediencieController {
         Ingrediencia vybrata = tabulkaIngrediencie.getSelectionModel().getSelectedItem();
         if (vybrata == null) return;
         try {
-            Factory.INSTANCE.getIngredienciaDao().delete(vybrata.getId());
+            Factory.INSTANCE.getIngredienciaDao().delete(vybrata.getId());   // DAO: zmazanie (ak je v recepte → EntityUndeletableException)
             ingrediencie.remove(vybrata);
             vycierFormular();
         } catch (EntityUndeletableException e) {
@@ -103,7 +103,7 @@ public class IngrediencieController {
         if (nazov.isEmpty()) return;
         Kategoria k = new Kategoria();
         k.setNazov(nazov);
-        Factory.INSTANCE.getKategoriaDao().save(k);
+        Factory.INSTANCE.getKategoriaDao().save(k);   // DAO: nová kategória (INSERT)
         kategorie.setAll(Factory.INSTANCE.getKategoriaDao().getAll());
         poleKategoria.clear();
     }
@@ -114,7 +114,7 @@ public class IngrediencieController {
         String nazov = poleKategoria.getText().trim();
         if (vybrata == null || nazov.isEmpty()) return;
         vybrata.setNazov(nazov);
-        Factory.INSTANCE.getKategoriaDao().save(vybrata);
+        Factory.INSTANCE.getKategoriaDao().save(vybrata);   // DAO: premenovanie (UPDATE)
         kategorie.setAll(Factory.INSTANCE.getKategoriaDao().getAll());
     }
 
@@ -123,7 +123,7 @@ public class IngrediencieController {
         Kategoria vybrata = zoznamKategorii.getSelectionModel().getSelectedItem();
         if (vybrata == null) return;
         try {
-            Factory.INSTANCE.getKategoriaDao().delete(vybrata.getId());
+            Factory.INSTANCE.getKategoriaDao().delete(vybrata.getId());   // DAO: zmazanie kategórie (recepty ostanú bez kategórie)
             kategorie.remove(vybrata);
             poleKategoria.clear();
         } catch (EntityUndeletableException e) {
@@ -145,7 +145,7 @@ public class IngrediencieController {
     }
 
     private void nacitajIngrediencie() {
-        ingrediencie.setAll(Factory.INSTANCE.getIngredienciaDao().getAll());
+        ingrediencie.setAll(Factory.INSTANCE.getIngredienciaDao().getAll());   // DAO: znova načítať tabuľku
     }
 
     private void vycierFormular() {

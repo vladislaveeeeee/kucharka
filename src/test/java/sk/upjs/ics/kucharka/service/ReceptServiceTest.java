@@ -41,6 +41,7 @@ class ReceptServiceTest {
 
     // ---------- daSaUvarit ----------
 
+    // Všetky ingrediencie mám doma v dostatočnom množstve → recept sa dá uvariť.
     @Test
     void daSaUvarit_vsetkoJeDomaVDostatku_true() {
         Recept r = recept(2, ri(mlieko, 300), ri(muka, 150));
@@ -48,6 +49,7 @@ class ReceptServiceTest {
         assertTrue(ReceptService.daSaUvarit(r, Map.of(1L, 500.0, 2L, 150.0)));   // presne 150 stačí
     }
 
+    // Jedna ingrediencia doma úplne chýba → recept sa uvariť nedá.
     @Test
     void daSaUvarit_ingredienciaChyba_false() {
         Recept r = recept(2, ri(mlieko, 300), ri(muka, 150));
@@ -55,6 +57,7 @@ class ReceptServiceTest {
         assertFalse(ReceptService.daSaUvarit(r, Map.of(1L, 500.0)));   // múku doma nemám
     }
 
+    // Ingrediencie mám doma menej, ako recept potrebuje → recept sa uvariť nedá.
     @Test
     void daSaUvarit_maloIngrediencie_false() {
         Recept r = recept(2, ri(mlieko, 300));
@@ -62,6 +65,7 @@ class ReceptServiceTest {
         assertFalse(ReceptService.daSaUvarit(r, Map.of(1L, 299.0)));
     }
 
+    // Recept bez ingrediencií neponúkame → false.
     @Test
     void daSaUvarit_receptBezIngrediencii_false() {
         assertFalse(ReceptService.daSaUvarit(recept(2), Map.of(1L, 500.0)));
@@ -69,6 +73,7 @@ class ReceptServiceTest {
 
     // ---------- prepocitajNaPorcie ----------
 
+    // Dvojnásobok porcií → dvojnásobné množstvá ingrediencií.
     @Test
     void prepocitajNaPorcie_dvojnasobokPorcii_dvojnasobokMnozstva() {
         Recept r = recept(2, ri(mlieko, 300), ri(muka, 150));
@@ -80,6 +85,7 @@ class ReceptServiceTest {
         assertEquals(300, novy.getIngrediencie().get(1).getMnozstvo(), 0.001);
     }
 
+    // Menej porcií → množstvo sa zmenší (300 ml na 4 porcie → 75 ml na 1 porciu).
     @Test
     void prepocitajNaPorcie_menejPorcii_desatinneMnozstvo() {
         Recept r = recept(4, ri(mlieko, 300));
@@ -89,6 +95,7 @@ class ReceptServiceTest {
         assertEquals(75, novy.getIngrediencie().get(0).getMnozstvo(), 0.001);   // 300 / 4
     }
 
+    // Prepočet vráti NOVÝ recept – pôvodný objekt sa nezmení.
     @Test
     void prepocitajNaPorcie_povodnyReceptSaNezmeni() {
         Recept r = recept(2, ri(mlieko, 300));
@@ -99,6 +106,7 @@ class ReceptServiceTest {
         assertEquals(300, r.getIngrediencie().get(0).getMnozstvo(), 0.001);
     }
 
+    // Počet porcií 0 nedáva zmysel → IllegalArgumentException.
     @Test
     void prepocitajNaPorcie_nulaPorcii_hodiVynimku() {
         Recept r = recept(2, ri(mlieko, 300));
