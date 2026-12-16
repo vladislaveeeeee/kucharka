@@ -19,7 +19,7 @@
       <VBox spacing="8.0" style="-fx-background-color: rgba(255,255,255,0.75); -fx-background-radius: 10; -fx-padding: 10;">
          <HBox spacing="8.0" alignment="CENTER_LEFT">
             <Label text="%jedalnicek.vyber" style="-fx-font-weight: bold;" />
-            <ComboBox fx:id="comboJedalnicek" prefWidth="220.0" />
+            <ComboBox fx:id="comboJedalnicek" prefWidth="320.0" />
             <Button mnemonicParsing="false" onAction="#novyJedalnicek" text="%jedalnicek.novy"
                     style="-fx-background-color: #2E7D32; -fx-text-fill: white; -fx-background-radius: 8; -fx-padding: 6 16;" />
             <Button mnemonicParsing="false" onAction="#zmazatJedalnicek" text="%jedalnicek.zmazatJedalnicek"
