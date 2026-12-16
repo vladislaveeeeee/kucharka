@@ -58,16 +58,11 @@ public final class Okna {
                 stage.close();
             }
         }
-        // zapamätáme si veľkosť okna – nová scéna by ho inak zmenšila na pôvodnú veľkosť
-        double sirka = hlavneOkno.getWidth();
-        double vyska = hlavneOkno.getHeight();
-        boolean maximalizovane = hlavneOkno.isMaximized();
-
-        otvorHlavneOkno(hlavneOkno, new HlavneOknoController());
-
-        hlavneOkno.setWidth(sirka);
-        hlavneOkno.setHeight(vyska);
-        hlavneOkno.setMaximized(maximalizovane);
+        // Vymeníme iba obsah (root) existujúcej scény, nie celú scénu.
+        // Okno tak ostane rovnako veľké a na tom istom mieste – aj na celej obrazovke.
+        Parent novyObsah = nacitaj("HlavneOkno.fxml", new HlavneOknoController());
+        hlavneOkno.getScene().setRoot(novyObsah);
+        hlavneOkno.setTitle(texty().getString("hlavne.titulok"));
     }
 
     /** Hlavné okno – použije Stage, ktorý dostaneme od JavaFX v App.start(). */
