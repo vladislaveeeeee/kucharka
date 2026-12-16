@@ -8,18 +8,22 @@
 <?import javafx.scene.layout.VBox?>
 
 <!-- Okno 5 – nákupný zoznam vypočítaný z jedálnička. Bez fx:controller. -->
-<VBox prefHeight="480.0" prefWidth="520.0" spacing="8.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+<VBox prefHeight="480.0" prefWidth="520.0" styleClass="pozadie" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
    <padding>
       <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
    </padding>
+   <children>
+    <VBox spacing="8.0" styleClass="panel" VBox.vgrow="ALWAYS">
    <children>
       <Label text="%nakup.navod" wrapText="true" />
       <ListView fx:id="zoznamList" VBox.vgrow="ALWAYS" />
       <HBox spacing="8.0">
          <children>
-            <Button onAction="#onPridatDoSpajze" text="%nakup.doSpajze" />
-            <Button onAction="#onKopirovat" text="%nakup.kopirovat" />
+            <Button onAction="#onPridatDoSpajze" styleClass="tlacidlo-zelene" text="%nakup.doSpajze" />
+            <Button onAction="#onKopirovat" styleClass="tlacidlo-modre" text="%nakup.kopirovat" />
          </children>
       </HBox>
+   </children>
+    </VBox>
    </children>
 </VBox>

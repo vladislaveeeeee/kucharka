@@ -39,6 +39,7 @@ public class HlavneOknoController {
     private final ReceptDao receptDao = Factory.INSTANCE.getReceptDao();                  // recepty do tabuľky
     private final KategoriaDao kategoriaDao = Factory.INSTANCE.getKategoriaDao();          // kategórie do filtra
     private final IngredienciaDao ingredienciaDao = Factory.INSTANCE.getIngredienciaDao(); // ingrediencie do filtra
+
     private final ReceptService receptService = Factory.INSTANCE.getReceptService();       // tlačidlo "Čo uvarím?"
 
     @FXML

@@ -15,10 +15,12 @@
 <?import javafx.scene.layout.VBox?>
 
 <!-- Okno 2 – nový recept / úprava receptu. Bez fx:controller – kontrolér nastavuje Okna.java. -->
-<VBox prefHeight="640.0" prefWidth="580.0" spacing="8.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+<VBox prefHeight="640.0" prefWidth="580.0" styleClass="pozadie" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
    <padding>
       <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
    </padding>
+   <children>
+    <VBox spacing="8.0" styleClass="panel" VBox.vgrow="ALWAYS">
    <children>
       <GridPane hgap="8.0" vgap="8.0">
          <columnConstraints>
@@ -39,7 +41,7 @@
       <Label text="%recept.postup" />
       <TextArea fx:id="postupArea" prefRowCount="4" wrapText="true" />
       <Label text="%recept.ingrediencie" />
-      <TableView fx:id="ingrediencieTable" VBox.vgrow="ALWAYS">
+      <TableView fx:id="ingrediencieTable" styleClass="tabulka" VBox.vgrow="ALWAYS">
          <columns>
             <TableColumn fx:id="ingredienciaColumn" text="%spolocne.ingrediencia" />
             <TableColumn fx:id="mnozstvoColumn" text="%spolocne.mnozstvo" />
@@ -53,15 +55,17 @@
          <children>
             <ComboBox fx:id="novaIngredienciaComboBox" maxWidth="1.7976931348623157E308" promptText="%spolocne.ingrediencia" HBox.hgrow="ALWAYS" />
             <TextField fx:id="mnozstvoField" prefWidth="90.0" promptText="%spolocne.mnozstvo" />
-            <Button onAction="#onPridatIngredienciu" text="%spolocne.pridat" />
-            <Button onAction="#onOdobratIngredienciu" text="%spolocne.odobrat" />
+            <Button onAction="#onPridatIngredienciu" styleClass="tlacidlo-zelene" text="%spolocne.pridat" />
+            <Button onAction="#onOdobratIngredienciu" styleClass="tlacidlo-cervene" text="%spolocne.odobrat" />
          </children>
       </HBox>
       <HBox alignment="CENTER_RIGHT" spacing="8.0">
          <children>
             <Button onAction="#onZrusit" text="%spolocne.zrusit" />
-            <Button onAction="#onUlozit" text="%spolocne.ulozit" />
+            <Button onAction="#onUlozit" styleClass="tlacidlo-zelene" text="%spolocne.ulozit" />
          </children>
       </HBox>
+   </children>
+    </VBox>
    </children>
 </VBox>

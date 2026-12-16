@@ -29,6 +29,7 @@ import java.util.Map;
 public class NakupnyZoznamController {
 
     private final long jedalnicekId;
+
     private final NakupnyZoznamService nakupnyZoznamService = Factory.INSTANCE.getNakupnyZoznamService();   // servis z Factory (počíta zoznam, sám volá DAO)
 
     /** Pre každú položku: je zaškrtnutá (kúpená)? */
