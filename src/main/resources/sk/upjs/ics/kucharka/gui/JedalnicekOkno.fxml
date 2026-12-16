@@ -48,12 +48,14 @@
    </center>
    <bottom>
       <HBox spacing="8.0" alignment="CENTER_LEFT" style="-fx-background-color: rgba(255,255,255,0.75); -fx-background-radius: 10; -fx-padding: 10;">
-         <ComboBox fx:id="comboDen" prefWidth="140.0" />
-         <ComboBox fx:id="comboRecept" prefWidth="280.0" HBox.hgrow="ALWAYS" />
+         <ComboBox fx:id="comboDen" minWidth="150.0" prefWidth="160.0" />
+         <ComboBox fx:id="comboRecept" minWidth="120.0" prefWidth="280.0" HBox.hgrow="ALWAYS" />
          <Spinner fx:id="spinnerPorcie" prefWidth="90.0" />
-         <Button mnemonicParsing="false" onAction="#pridatPolozku" text="%jedalnicek.pridatPolozku"
+         <Button mnemonicParsing="false" onAction="#pridatPolozku" minWidth="-Infinity" text="%jedalnicek.pridatPolozku"
                  style="-fx-background-color: #2E7D32; -fx-text-fill: white; -fx-background-radius: 8; -fx-padding: 6 16;" />
-         <Button mnemonicParsing="false" onAction="#zmazatPolozku" text="%jedalnicek.zmazatPolozku"
+         <Button mnemonicParsing="false" onAction="#upravitPolozku" minWidth="-Infinity" text="%jedalnicek.upravitPolozku"
+                 style="-fx-background-color: #1565C0; -fx-text-fill: white; -fx-background-radius: 8; -fx-padding: 6 16;" />
+         <Button mnemonicParsing="false" onAction="#zmazatPolozku" minWidth="-Infinity" text="%jedalnicek.zmazatPolozku"
                  style="-fx-background-color: #C62828; -fx-text-fill: white; -fx-background-radius: 8; -fx-padding: 6 16;" />
       </HBox>
    </bottom>

@@ -59,6 +59,18 @@ public class JedalnicekController {
         stlpecRecept.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getRecept().getNazov()));
         stlpecPorcie.setCellValueFactory(c -> new SimpleIntegerProperty(c.getValue().getPocetPorcii()).asObject());
         tabulkaPolozky.setItems(polozky);
+        // klik na položku v tabuľke → deň, recept a porcie sa prenesú dole, aby sa dali upraviť
+        tabulkaPolozky.getSelectionModel().selectedItemProperty().addListener((obs, stara, nova) -> {
+            if (nova != null) {
+                comboDen.setValue(nova.getDen());
+                for (Recept r : comboRecept.getItems()) {        // v ComboBoxe nájdeme ten istý recept podľa id
+                    if (r.getId().equals(nova.getRecept().getId())) {
+                        comboRecept.setValue(r);
+                    }
+                }
+                spinnerPorcie.getValueFactory().setValue(nova.getPocetPorcii());
+            }
+        });
 
         // combo dňa: slovenské názvy cez getDisplayName
         comboDen.setItems(FXCollections.observableArrayList(DayOfWeek.values()));
@@ -137,6 +149,21 @@ public class JedalnicekController {
         p.setRecept(comboRecept.getValue());
         p.setPocetPorcii(spinnerPorcie.getValue());
         Factory.INSTANCE.getJedalnicekPolozkaDao().save(p);   // DAO: nová položka (jedlo v daný deň)
+        nacitajPolozky();
+    }
+
+    /** Upraví vybranú položku: nový deň, recept alebo počet porcií. */
+    @FXML
+    void upravitPolozku() {
+        JedalnicekPolozka vybrana = tabulkaPolozky.getSelectionModel().getSelectedItem();
+        if (vybrana == null || comboDen.getValue() == null || comboRecept.getValue() == null) {
+            new Alert(Alert.AlertType.WARNING, Okna.texty().getString("jedalnicek.vyberPolozku")).showAndWait();
+            return;
+        }
+        vybrana.setDen(comboDen.getValue());
+        vybrana.setRecept(comboRecept.getValue());
+        vybrana.setPocetPorcii(spinnerPorcie.getValue());
+        Factory.INSTANCE.getJedalnicekPolozkaDao().save(vybrana);   // DAO: id != null → UPDATE
         nacitajPolozky();
     }
 
